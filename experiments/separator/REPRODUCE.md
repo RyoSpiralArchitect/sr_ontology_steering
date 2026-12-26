@@ -1,7 +1,8 @@
 # Reproduce the separator comparison
 
-The test plan was saved at `3cc22f8` before model inference. The runner was
-frozen at `d1d4cd1` on top of upstream `aad3b1c`. The local evidence archive
+The plan and runner were saved locally before inference at `3cc22f8` and
+`d1d4cd1`. Their tree-identical public copies are `601ca65` and `da7c257`
+respectively, based on `aad3b1c`. The local evidence archive
 supplies `experiments/separator/data` separately from Git. Each run has
 runtime metadata and trial records. They include the
 rendered texts, input IDs, first-token probabilities and requested greedy
