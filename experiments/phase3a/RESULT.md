@@ -76,6 +76,13 @@ counterpart also qualified. The mixed response was already known from SEP.
 The added evidence comes from the two independent report pairs, the
 controls and the other tasks.
 
+In the common-header fish example the two first-token probabilities of NO
+were 0.99947 and 0.99741. The two correct identity letters each had over
+0.99999 probability. The original code-onset mass was only 0.00000847.
+These numbers belong to different prompts. Across qualified cells, all
+four identity and NO token probabilities exceeded 0.95 in 13 of 18 common
+and 14 of 19 native cases (post hoc).
+
 ## Measurement weaknesses and negative cases
 
 - All 32 discordant non-assistant C pairs (15 common, 17 native) chose the

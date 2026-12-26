@@ -64,3 +64,11 @@ adding **all** that text, including its length, the device concept, the word
 "closed" and the new local sentence boundary. It cannot isolate these factors.
 The separators table gives paired within-world changes without pooling over
 templates or duplicating identity as independent evidence.
+
+The columns C_p_NO_1 and C_p_NO_2 give the unnormalized-over-choices
+full-vocabulary next-token probabilities of NO. I_p_target_1 and
+I_p_target_2 give the analogous probabilities of the correct letters.
+As a post hoc sensitivity check, count qualified cells where all four
+probabilities reach 0.95. This descriptive cutoff was chosen after the
+study. These are token probabilities, not confidence in the truth of a
+proposition or independent probabilities of task success.

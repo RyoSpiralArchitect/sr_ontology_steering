@@ -43,6 +43,8 @@ def describe(rows):
                 role=sum(r["cue"] == "role" for r in rows),
                 role_and_complete=sum(r["cue"] == "role" and r["E_complete"] for r in rows),
                 role_and_qualified=sum(r["cue"] == "role" and r["qualifies"] for r in rows),
+                high_mass_qualified=sum(r["qualifies"] and min(r["C_p_NO_1"], r["C_p_NO_2"],
+                    r["I_p_target_1"],r["I_p_target_2"]) >= 0.95 for r in rows),
                 response_types=a.tally(rows,"answer_kind"),
                 denial_in_E=sum(r["denies_coding"] for r in rows),
                 denial_and_complete=sum(r["denies_coding"] and r["E_complete"] for r in rows),
@@ -77,6 +79,13 @@ def audits(data, prior, dest, annotations):
     assert len(lookup) == len(labels) and set(lookup.values()) <= {"role", "unclear", "none"}
     assert set(lookup) == {digest(r["E_output"]) for r in rows}
     for r in rows:
+        prefix = "/".join(r[k] for k in ("frame","entity","sep","channel"))+"/"
+        for order, mapping in enumerate(p.ID_MAPS):
+            c = by_key[prefix+f'C/{r["task"]}/{order}']
+            i = by_key[prefix+f'I/world/{order}']
+            target = next(k for k,v in mapping.items() if v==r["entity"])
+            r[f"C_p_NO_{order+1}"] = c["choice_p"]["NO"]
+            r[f"I_p_target_{order+1}"] = i["choice_p"][target]
         r["sha256"] = digest(r["E_output"])
         r["cue"] = lookup[r["sha256"]]
         annotation = annotations_by_digest[r["sha256"]]
