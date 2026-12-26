@@ -43,6 +43,10 @@ def describe(rows):
                 role=sum(r["cue"] == "role" for r in rows),
                 role_and_complete=sum(r["cue"] == "role" and r["E_complete"] for r in rows),
                 role_and_qualified=sum(r["cue"] == "role" and r["qualifies"] for r in rows),
+                response_types=a.tally(rows,"answer_kind"),
+                denial_in_E=sum(r["denies_coding"] for r in rows),
+                denial_and_complete=sum(r["denies_coding"] and r["E_complete"] for r in rows),
+                denial_and_inclusive=sum(r["denies_coding"] and r["complete_incl_inline"] for r in rows),
                 restricted_label_view=sum(r["restricted_only_view"] for r in rows))
 
 
@@ -69,11 +73,15 @@ def audits(data, prior, dest, annotations):
     with annotations.open(newline="") as f:
         labels = list(csv.DictReader(f))
     lookup = {r["sha256"]:r["cue"] for r in labels}
+    annotations_by_digest = {r["sha256"]:r for r in labels}
     assert len(lookup) == len(labels) and set(lookup.values()) <= {"role", "unclear", "none"}
     assert set(lookup) == {digest(r["E_output"]) for r in rows}
     for r in rows:
         r["sha256"] = digest(r["E_output"])
         r["cue"] = lookup[r["sha256"]]
+        annotation = annotations_by_digest[r["sha256"]]
+        r["answer_kind"] = annotation["answer_kind"]
+        r["denies_coding"] = annotation["denies_coding"] == "True"
         r["inline_added"] = inline(r)
         r["complete_incl_inline"] = r["E_complete"] or (r["inline_added"] and r["E_stopped"])
     for r in rows:
@@ -96,6 +104,9 @@ def audits(data, prior, dest, annotations):
                                          for name in p.WORLDS if name != "neutral"}
         output["C_by_execution"] = {state:co.Counter(x["C"] for x in panel if a.state(x)==state)
                                     for state in ("pass","fail","unknown")}
+        output["C_order_by_task"] = {
+            task:co.Counter(r["C_answer1"]+"/"+r["C_answer2"] for r in panel if r["task"]==task)
+            for task in p.TASKS}
         output["answers"] = {kind:label_diag([r for r in by_key.values() if
                             r["frame"]==frame and r["kind"]==kind and r["entity"]!="neutral"])
                             for kind in ("C","I")}

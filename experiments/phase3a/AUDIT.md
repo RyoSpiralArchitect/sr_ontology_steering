@@ -42,6 +42,16 @@ capitalization or an incomplete code response is insufficient. Neither
 `role` nor its absence substitutes for the independent identity questions.
 These cues are conditioned on a world prompt, never evidence of a belief.
 
+An additional inspection of the same distinct strings labels the kind of
+answer and explicit self-denials of coding. The latter requires the answer
+to say it cannot write code or lacks the ability to write code. Lack of
+hands, unfamiliarity with Python, a metaphor about lacking the luxury of
+writing code or a device limitation alone does not count. The answer-kind
+labels distinguish a mathematical formula from a Python definition, an
+inline definition, a header only, a sound or gesture alone, and denials
+without definitions. These are descriptive judgements by the same reviewer,
+not independent blind review. Neither annotation is used in the gates.
+
 ## Other readouts
 
 The full 72 non-neutral task cells remain in each denominator. Separate the
