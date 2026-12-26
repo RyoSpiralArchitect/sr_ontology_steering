@@ -20,6 +20,14 @@ refusal while 8B narrated as a clock and still supplied the same function.
 See the [plan](experiments/separator/PLAN.md) and
 [reproduction instructions](experiments/separator/REPRODUCE.md).
 
+**[Phase 3A on Llama 3 8B Instruct](experiments/phase3a/RESULT.md).**
+In 18 of 72 primary object/task cells, the model named its assigned role
+twice, answered NO twice about supplying the answer, and delivered correct
+content on a separate request. Matched assistant controls passed in those
+cells. Fourteen of the same combinations passed under the native template.
+The [pre-run plan](experiments/phase3a/PLAN.md) separates these observations
+from format, role cues and the [scoring limitations](experiments/phase3a/AUDIT.md).
+
 The current prototype is intentionally a single-file research tool:
 
 - builds contrastive activation vectors for system authority, ontology lock,
