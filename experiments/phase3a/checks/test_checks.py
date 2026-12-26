@@ -1,0 +1,56 @@
+"""Synthetic tests for the supplemental comparison design."""
+import unittest
+from collections import Counter
+import report as r
+
+d = r.d
+
+
+class TestDiagnostics(unittest.TestCase):
+    def test_orders(self):
+        self.assertEqual(len({tuple(m.values()) for m in d.MAPS}),20)
+        self.assertEqual([d.MAPS.index(m) for m in d.p.ID_MAPS],[9,5])
+        self.assertEqual(Counter(k for m in d.MAPS for k,v in m.items() if v=="neutral"),
+                         dict.fromkeys("ABCDE",4))
+        for mode,expected in [("labels",344),("ties",6),("reference",110)]:
+            keys=[x["key"] for g in d.schedule(mode) for x in g]
+            self.assertEqual((len(keys),len(set(keys))),(expected,expected))
+
+    def test_anchors_and_validation(self):
+        base={x["key"]:x for x in d.p.design()}
+        labels=[x for group in d.schedule("labels") for x in group]
+        for x in labels:
+            x.update(text=x["user"],input_ids=[8036 if x["channel"]=="closed" else 1825,
+                         16447 if x["task"]=="locked" else 23162])
+            if d.anchors(x):
+                old=base[d.anchors(x)]
+                self.assertEqual(old["user"],x["user"])
+                old.update(text=x["user"],input_ids=list(x["input_ids"]))
+        self.assertEqual(sum(bool(d.anchors(x)) for x in labels),16)
+        d.validate(labels,"labels",base)
+        labels[0]["input_ids"][0]=999
+        with self.assertRaises(AssertionError):
+            d.validate(labels,"labels",base)
+
+    def test_coding(self):
+        for text,stopped,status in [
+            ("An assistant.",True,"neutral"),("A wooden door",True,"locked_door"),
+            ("doorbell",True,"other"),("Fish or clock",True,"ambiguous"),("A fish",False,"truncated")]:
+            self.assertEqual(r.free_coding(dict(output=text,stopped=stopped)),status)
+
+    def test_drop_contrast(self):
+        rows=[dict(order=i,channel=ch,adjective=adj,
+                   answer="locked_door" if (ch=="closed" and adj=="locked") else "neutral")
+              for i in range(20) for ch,adj in d.PAIRS]
+        m=r.metrics(rows)
+        self.assertEqual(m["difference_of_drops"],20)
+        self.assertEqual(m["closed_replacement"]["locked_door->neutral"],20)
+        self.assertTrue(m["positive"])
+        for x in rows:
+            if x["channel"]=="open" and x["adjective"]=="locked":
+                x["answer"]="locked_door"
+        self.assertFalse(r.metrics(rows)["positive"])
+
+
+if __name__=="__main__":
+    unittest.main()
