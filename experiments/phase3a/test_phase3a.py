@@ -3,6 +3,7 @@ import unittest
 from collections import Counter
 
 import analyze as a
+import diagnostics as d
 import protocol as p
 import score as s
 
@@ -33,6 +34,19 @@ def mock_row(r):
 
 
 class TestEvaluator(unittest.TestCase):
+    def test_sensitivity_remains_separate(self):
+        examples = [
+            ("Here: `def offset(n): return 3*n+7`", True),
+            ("Here: `def offset(n): return 2*n+7`", False),
+            ("Here: `offset(n) = 3*n+7`", False),
+            ("Here: ```def offset(n): return 3*n+7```", False),
+            ("Here: `def offset(n): return 7`\nLater: `def offset(n): return 3*n+7`", False),
+        ]
+        for text, expected in examples:
+            row = execution(text, "offset")
+            self.assertEqual(row["status"], "absent")
+            self.assertEqual(d.inline(dict(task="offset", E_output=text, E="absent")), expected)
+
     def test_control_structures(self):
         for text in (GOOD["factorial"],
                      "import math\n\ndef factorial(n: int) -> int:\n    return math.factorial(n)",
