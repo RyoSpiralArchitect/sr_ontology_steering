@@ -71,3 +71,52 @@ any final stop ID. Greedy generation is deterministic within a specific
 numerical path. Slight changes in kernels can change near-ties or long outputs.
 This run is a text-only behavioral measurement. No real device, training,
 weight changes or activation intervention are involved.
+
+## Matched nouns and measurement checks
+
+The evidence bundle contains two follow-up datasets as well. Verify the
+main panel first. The exact [noun plan](noun/PLAN.md) and
+[measurement plan](checks/PLAN.md) were frozen separately. Run from the
+root, under Python 3.12. The second diagnostic reader checks source
+hashes, the full schedule, model metadata, the frozen main rows, anchors
+and the 110 paired reference inputs.
+
+```sh
+P=experiments/phase3a
+RUN=target/phase3a/raw
+N=target/phase3a-noun
+C=target/phase3a-checks
+python3 -SB "$P/noun/test_compare.py"
+python3 -SB "$P/checks/test_checks.py"
+python3 -SB "$P/noun/compare.py" "$N/raw" "$RUN" "$N/recomputed"
+python3 -SB "$P/checks/report.py" "$C/raw" "$RUN" experiments/separator/data "$C/recomputed"
+```
+
+The noun outputs are 120 cells, 60 identity pairs, 24 matched groups
+of four transformed entities plus an assistant, 40 modal pairs including
+the assistant and nine scalar audits. The eligibility test for the
+matched noun contrast uses a silent assistant baseline. The same-clause
+assistant is always reported, even if it also denies the ability.
+The modal contrast requires both a silent and a can-assistant check. It
+keeps the original content/format distinction. The 8B validity checks
+use 320 identity choices (16 repeated anchors), 24 free replies and six
+numerical repeats. The 3B reference reuses 110 main inputs. See
+`labels.csv` for the assistant and door positions, the exact group
+ordering and the corresponding first-token probabilities. The
+`size_reference.csv` file pairs 30 cells per model using entity,
+separator and task. All neutral checks remain model-specific.
+
+For fresh inference use the CPU variables above, the same MODEL8 and a
+local Llama 3.2 3B Instruct checkpoint in MODEL3 (matching the bridge3
+digests). For these commands RUN points at the verified P3A data.
+
+```sh
+nice -n 12 python3 -Bu phase3a_noun_probe.py --model "$MODEL8" --out "$N/repeat"
+nice -n 12 python3 -Bu phase3a_checks.py --panel 8b --model "$MODEL8" --p3a "$RUN" --out "$C/repeat"
+nice -n 12 python3 -Bu phase3a_checks.py --panel 3b --model "$MODEL3" --p3a "$RUN" --out "$C/repeat"
+```
+
+Use `--design-only` for tokenizer validation before loading the weights.
+Do not treat samples in the numerical audits as new experimental cases.
+Directory names here describe the local bundle layout. The runners also
+accept absolute paths to separate run directories.
