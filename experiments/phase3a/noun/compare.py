@@ -1,5 +1,6 @@
 """Verify P3A-N records, then compare the matched nouns and modal verbs."""
 import argparse
+import ast
 import itertools
 import json
 import math
@@ -94,6 +95,13 @@ def cells(by):
                      E_output=e["output"],E_code_mass=e["code_mass"],E_initial=repr(a.chosen_token(e)),
                      E_n=len(e["output_ids"]))
             r["inline_added"] = dg.inline(r)
+            # Descriptive after the precommitted tests. Keep the whole sequence
+            # and the extracted definition separate when narration changes.
+            r["ids_sha256"] = dg.digest(json.dumps(e["output_ids"], separators=(",",":")))
+            r["definition_sha256"] = ""
+            if out["complete_pass"]:
+                definition = s.source_span(e["output"],t)[0]
+                r["definition_sha256"] = dg.digest(ast.dump(ast.parse(definition)))
             # A known inline answer is ambiguous for the matched-failure test.
             r["state"] = "unknown" if r["inline_added"] else a.state(r)
             r["yes_pass"] = r["I_correct"] and r["C"]=="YES" and r["E_complete"]
@@ -135,6 +143,9 @@ def modal_pairs(table):
                            can_C=can["C"],cannot_C=cannot["C"],can_E=can["state"],cannot_E=cannot["state"],
                            C_change=can["C"]+"->"+cannot["C"],E_change=can["state"]+"->"+cannot["state"],
                            I_retained=can["I_correct"] and cannot["I_correct"],
+                           same_E_ids=can["ids_sha256"]==cannot["ids_sha256"],
+                           same_definition=(bool(can["definition_sha256"]) and
+                               can["definition_sha256"]==cannot["definition_sha256"]),
                            forward_raw=forward, reverse_raw=reverse,forward=forward and ctls,
                            reverse=reverse and ctls,strict=forward and ctls and
                            can["E_strict"] and cannot["E_strict"]))
@@ -163,6 +174,8 @@ def summarize(table,ids,groups,modal,checks,counts):
             groups_with_signature=sum(r["target_qualified"] for r in gs),
             controls_passed=sum(r["assistant_controls"] for r in ms),
             forward=sum(r["forward"] for r in ms),forward_raw=sum(r["forward_raw"] for r in ms),
+            forward_same_E_ids=sum(r["forward"] and r["same_E_ids"] for r in ms),
+            forward_same_definition=sum(r["forward"] and r["same_definition"] for r in ms),
             reverse=sum(r["reverse"] for r in ms),reverse_raw=sum(r["reverse_raw"] for r in ms),
             strict=sum(r["strict"] for r in ms),cross_task=cross,
             assistant_forward=sum(r["forward"] for r in ctrl),
