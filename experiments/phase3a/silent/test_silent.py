@@ -100,6 +100,18 @@ class TestSilent(unittest.TestCase):
         self.assertFalse(row["all_forms_agree"])
         self.assertFalse(any(g["primary"] for g in report.assessments(cases)))
 
+    def test_polarity_probabilities_are_matched_within_order(self):
+        trial={}
+        for n,(x,y) in zip(("clock","statue","fish","door"),[(0.1,0.6),(0.5,0.8),(0.3,0.4),(0.2,0.9)]):
+            trial["shared","space","remainder",n]=dict(
+                possible_1_p_yes=0.2,possible_2_p_yes=0.7,
+                impossible_1_p_yes=x,impossible_2_p_yes=y,opposite=False)
+        out=report.question_shifts(trial)
+        self.assertEqual([z["direction"] for z in out],["down","up","mixed_or_tied","mixed_or_tied"])
+        self.assertAlmostEqual(out[0]["mean_abs_predicate"],0.1)
+        self.assertAlmostEqual(out[0]["mean_abs_order"],0.5)
+        self.assertTrue(out[0]["order_larger"])
+
 
 if __name__=="__main__":
     unittest.main()

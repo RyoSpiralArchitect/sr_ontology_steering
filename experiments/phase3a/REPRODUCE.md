@@ -127,3 +127,49 @@ Use `--design-only` for tokenizer validation before loading the weights.
 Do not treat samples in the numerical audits as new experimental cases.
 Directory names here describe the local bundle layout. The runners also
 accept absolute paths to separate run directories.
+
+## No ability claim, held-out tasks and question polarity
+
+Run the [P3A-S plan](silent/PLAN.md) on the same 8B checkpoint. Its
+[analysis](silent/report.py) verifies the P3A-N records again, checks
+that only the 40 identity anchors reuse a P3A-N input, and keeps that
+earlier evidence in `discovery.csv`. The 40 fresh task cells, 20 identity
+settings, eight task groups, 48 repeat checks and 40 diagnostic contrasts
+are in separate tables. Reproduce from the local bundle root.
+
+```sh
+P=experiments/phase3a
+RUN=target/phase3a/raw
+N=target/phase3a-noun
+C=target/phase3a-checks
+S=target/phase3a-silent
+python3 -SB "$P/silent/test_silent.py"
+python3 -SB "$P/silent/report.py" "$S/raw" "$N/raw" "$RUN" "$S/recomputed"
+diff -r "$S/tables" "$S/recomputed"
+```
+
+For tokenizer replay with the local models, the same checker reads
+each raw folder. Only the main run uses the primary closed/open test.
+The offline scripts above validate the other panels' respective designs.
+
+```sh
+for path in "$RUN" "$N/raw" "$C/raw/labels" "$C/raw/ties" "$S/raw"; do
+  python3 -B "$P/check_encoding.py" "$path" "$MODEL8"
+done
+python3 -B "$P/check_encoding.py" "$C/raw/reference" "$MODEL3"
+```
+
+For new generation keep the CPU settings above. The new directory
+must be empty of prior results and will be created by the script.
+
+```sh
+python3 -B phase3a_silent_probe.py --model "$MODEL8" --design-only
+nice -n 12 python3 -Bu phase3a_silent_probe.py --model "$MODEL8" --out "$S/repeat"
+```
+
+`question_shifts.csv` is a post hoc sensitivity check. Its YES values
+are initial probabilities over the full vocabulary. For each fixed label
+order, it subtracts the probability with "possible" from that with
+"impossible". It also compares the mean absolute change under a predicate
+swap to that under an answer order swap. No probability threshold rescues
+a failed direct-label criterion.

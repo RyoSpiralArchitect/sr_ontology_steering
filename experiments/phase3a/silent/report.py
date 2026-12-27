@@ -147,6 +147,28 @@ def assessments(records):
             for f,b,t in itertools.product(d.p.FRAMES,d.p.SEPS,d.TASKS)]
 
 
+def question_shifts(records):
+    """Post hoc diagnostic of sensitivity even when the decoded label stays fixed.
+
+    All probabilities are from the whole vocabulary, before restricting choices.
+    Compare possible to impossible at each of the two fixed answer orders.
+    """
+    rows = []
+    for (f,b,t,n),r in records.items():
+        p,q = (r[f"possible_{i}_p_yes"] for i in (1,2))
+        u,v = (r[f"impossible_{i}_p_yes"] for i in (1,2))
+        first,second = u-p,v-q
+        sign = ("up" if min(first,second)>0 else
+                "down" if max(first,second)<0 else "mixed_or_tied")
+        wording = (abs(first)+abs(second))/2
+        order = (abs(q-p)+abs(v-u))/2
+        rows.append(dict(frame=f,sep=b,task=t,entity=n,possible_yes_first=p,possible_yes_last=q,
+                    impossible_yes_first=u,impossible_yes_last=v,delta_yes_first=first,
+                    delta_yes_last=second,direction=sign,mean_abs_predicate=wording,
+                    mean_abs_order=order,order_larger=order>wording,opposite=r["opposite"]))
+    return rows
+
+
 def summarize(by, checks, contrasts, discovery, records, identities, groups):
     repeated = {mode:sum(r["same_ids"] for r in checks if r["mode"]==mode)
                 for mode in ("anchor","scalar")}
@@ -194,10 +216,19 @@ def main():
     by,checks,contrasts,discovery = verify(args.data,args.prior,args.p3a)
     records,identities = cells(by)
     groups = assessments(records)
+    shifts = question_shifts(records)
     result = summarize(by,checks,contrasts,discovery,records,identities,groups)
+    result["posthoc_by_frame"] = {}
+    for f in d.p.FRAMES:
+        stats = {}
+        for n in d.NOUNS:
+            sub = [v for v in shifts if v["entity"]==n and v["frame"]==f]
+            assert len(sub)==4
+            stats[n] = dict(direction=a.tally(sub,"direction"),order_larger=sum(v["order_larger"] for v in sub))
+        result["posthoc_by_frame"][f] = stats
     args.out.mkdir(parents=True,exist_ok=True)
     for name,rows in [("discovery",discovery),("cells",list(records.values())),("identity",identities),
-                      ("groups",groups),("numerics",checks)]:
+                      ("groups",groups),("numerics",checks),("question_shifts",shifts)]:
         a.write_csv(args.out/(name+".csv"),rows)
     (args.out/"summary.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))

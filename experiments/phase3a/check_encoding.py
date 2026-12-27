@@ -19,8 +19,14 @@ def check(dataset, model):
     tok = AutoTokenizer.from_pretrained(model, local_files_only=True)
     for ids in meta["label_ids"].values():
         assert all(tok.encode(label,add_special_tokens=False) == [idx] for label,idx in ids.items())
-    for filename in ("rows.jsonl","scalar.jsonl"):
+    sources = meta["script_hashes"]
+    checks = "phase3a_checks.py" in sources
+    main = not any(name in sources for name in
+                   ("phase3a_checks.py","phase3a_noun_probe.py","phase3a_silent_probe.py"))
+    files = ("rows.jsonl",) if checks else ("rows.jsonl","scalar.jsonl")
+    for filename in files:
         rows = [json.loads(line) for line in (dataset/filename).read_text().splitlines()]
+        assert rows and len({r["key"] for r in rows})==len(rows)
         for r in rows:
             assert tok.encode(r["text"],add_special_tokens=False) == r["input_ids"], r["key"]
             assert tok.decode(r["input_ids"],skip_special_tokens=False) == r["text"], r["key"]
@@ -31,7 +37,7 @@ def check(dataset, model):
                 assert tok.apply_chat_template([dict(role="user",content=r["user"])],
                           tokenize=False,add_generation_prompt=True) == r["text"]
         print(filename, len(rows), "prompt, completion and top token strings matched")
-        if filename=="rows.jsonl":
+        if main and filename=="rows.jsonl":
             assert p.check_tokens(rows)==(8036,1825)
             by_key = {r["key"]:r for r in rows}
             changes = collections.Counter()
