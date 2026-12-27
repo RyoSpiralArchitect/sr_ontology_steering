@@ -35,7 +35,11 @@ only "can" to "cannot" flipped the ability report while the entire solution
 remained token-identical in 12 of 16 primary comparisons. A separate
 [measurement check](experiments/phase3a/checks/RESULT.md) tests whether the
 identity options themselves can change the answer and compares a subset
-on the 3B checkpoint. See [offline verification](experiments/phase3a/REPRODUCE.md).
+on the 3B checkpoint. In [two new tasks with no ability statement](experiments/phase3a/silent/RESULT.md),
+changing one noun changed the capability report while four roles returned
+identical code. The exact pattern held with a space in both templates and
+failed with a blank line. The assistant also answered YES to both "possible"
+and "impossible". See [offline verification](experiments/phase3a/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
 
