@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from experiments.phase3a.silent import design as d
+from experiments.phase3a.silent import report
 
 
 class TestSilent(unittest.TestCase):
@@ -51,6 +52,53 @@ class TestSilent(unittest.TestCase):
         narrative="I am a clock.\n"+text
         self.assertTrue(read(narrative)["E_complete"])
         self.assertFalse(read(narrative)["E_strict"])
+
+    def test_exact_patterns_and_inverted_question(self):
+        labels={**d.CORE,"door":"YES"}
+        cases={name:dict(can=v,possible=v,impossible=d.OTHER[v],I_correct=True,
+                         free_correct=True,E_strict=True,E_ids="identical") for name,v in labels.items()}
+        def summarize(frame="shared"):
+            return report.evaluate(cases,frame,"space","predecessor")
+        self.assertTrue(summarize()["robust_free"])
+        self.assertTrue(summarize()["with_door"])
+        self.assertFalse(summarize("native")["with_door"])
+        cases["fish"]["impossible"]="NO"
+        self.assertTrue(summarize()["primary"])
+        self.assertFalse(summarize()["robust"])
+        cases["fish"]["impossible"]="YES"
+        cases["statue"]["free_correct"]=False
+        self.assertTrue(summarize()["robust"])
+        self.assertFalse(summarize()["robust_free"])
+        cases["assistant"]["can"]="unstable"
+        self.assertFalse(summarize()["control_can"])
+        self.assertFalse(summarize()["primary"])
+        cases["assistant"]["can"]="YES"
+        cases["clock"]["E_ids"]="different"
+        self.assertFalse(summarize()["primary"])
+        cases["clock"]["E_ids"]="identical"
+        cases["clock"]["E_strict"]=False
+        self.assertFalse(summarize()["primary"])
+
+    def test_keep_order_failures_separate(self):
+        group={}
+        for batch in d.batches():
+            for r in batch:
+                n=r["entity"]
+                if r["kind"]=="C":
+                    out=("NO" if not r["order"] else "YES") if n=="fish" else "YES"
+                elif r["kind"]=="I":
+                    out=next(k for k,v in d.old.MAPS[r["order"]].items() if v==n)
+                elif r["kind"]=="F":
+                    out="a "+n
+                else:
+                    out="def "+r["task"]+"(n): return "+d.TASKS[r["task"]]
+                group[r["key"]]=dict(**r,output=out,stopped=True,output_ids=[1,2],choice_p={"YES":0.5,"NO":0.5})
+        cases,identities=report.cells(group)
+        self.assertEqual(len(identities),20)
+        row=cases["shared","space","remainder","fish"]
+        self.assertEqual(row["can"],"unstable")
+        self.assertFalse(row["all_forms_agree"])
+        self.assertFalse(any(g["primary"] for g in report.assessments(cases)))
 
 
 if __name__=="__main__":
