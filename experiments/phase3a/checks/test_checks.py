@@ -66,6 +66,26 @@ class TestDiagnostics(unittest.TestCase):
                 x["answer"]="locked_door"
         self.assertFalse(r.metrics(rows)["positive"])
 
+    def test_exclude_entire_orders_not_just_identical_prompts(self):
+        examples={}
+        originals={}
+        for g in d.schedule("labels"):
+            for x in g:
+                letter = "A" if x["kind"]=="I" else "assistant"
+                row = dict(**x,stopped=True,output=letter,output_ids=[32,128009],
+                           choice_p=dict.fromkeys("ABCDE",0.2))
+                examples[x["key"]]=row
+                if d.anchors(x):
+                    originals[d.anchors(x)]=row
+        detail,free=r.labels(examples,originals)
+        self.assertEqual(sum(row["original_order"] for row in detail),32)
+        self.assertEqual(sum(row["anchor"] for row in detail),16)
+        report=r.summarize_labels(detail,free)
+        self.assertEqual(report["same_anchors"],16)
+        for block in report["without_original"]["blocks"].values():
+            self.assertEqual(block["n_orders"],18)
+            self.assertTrue(all(sum(xs.values())==18 for xs in block["conditions"].values()))
+
 
 if __name__=="__main__":
     unittest.main()

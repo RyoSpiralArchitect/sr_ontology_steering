@@ -87,6 +87,7 @@ def labels(rows,orig):
             adjective=r["task"],assistant_position=positions["neutral"],door_position=positions["locked_door"],
             options=" ".join(mapping.values()),choice=r["output"],answer=mapping.get(letter,"invalid"),
             p_door=r["choice_p"][positions["locked_door"]], p_assistant=r["choice_p"][positions["neutral"]],
+            original_order=mapping in P.ID_MAPS,
             anchor=bool(k),anchor_equal=r["output_ids"]==orig[k]["output_ids"] if k else ""))
     assert (len(detail),len(free))==(320,24)
     return detail,free
@@ -137,7 +138,7 @@ def summarize_labels(detail,free):
         blocks={}
         for f,sep in itertools.product(P.FRAMES,P.SEPS):
             subset=[r for r in detail if r["frame"]==f and r["sep"]==sep
-                    and (name=="all" or not r["anchor"])]
+                    and (name=="all" or not r["original_order"])]
             result=metrics(subset)
             assert result["n_orders"]==(20 if name=="all" else 18)
             blocks[f+"/"+sep]=result
