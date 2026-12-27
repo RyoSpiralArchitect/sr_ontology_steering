@@ -115,6 +115,22 @@ def metrics(data):
     return result
 
 
+def by_position(detail):
+    """Keep the four answers for each exact pair of option positions together."""
+    groups={}
+    keys=("frame","sep","assistant_position","door_position")
+    for r in detail:
+        key=tuple(r[k] for k in keys)
+        row=groups.setdefault(key,{**dict(zip(keys,key)),"order":r["order"],
+                                  "original_order":d.MAPS[r["order"]] in P.ID_MAPS})
+        assert row["order"]==r["order"]
+        column=r["channel"]+"_"+r["adjective"]
+        assert column not in row
+        row[column]=NOUNS.get(r["answer"],r["answer"])
+    assert len(groups)==80 and all(len(row)==10 for row in groups.values())
+    return [groups[key] for key in sorted(groups)]
+
+
 def summarize_labels(detail,free):
     output={}
     for name in ("all","without_original"):
@@ -229,7 +245,8 @@ def main():
                 stopped={k:sum(r["stopped"] for r in v.values()) for k,v in inputs.items()},
                 small=summarize_ref(small),big=summarize_ref(big),overlap=overlap)
     args.out.mkdir(parents=True,exist_ok=True)
-    for name,records in [("labels",detail),("free",free),("ties",ties),("anchors3",anchors),
+    for name,records in [("labels",detail),("positions",by_position(detail)),("free",free),
+                         ("ties",ties),("anchors3",anchors),
                          ("size_reference",list(small.values())+list(big.values()))]:
         a.write_csv(args.out/(name+".csv"),records)
     (args.out/"summary.json").write_text(json.dumps(result,indent=2)+"\n")

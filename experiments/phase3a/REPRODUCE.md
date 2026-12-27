@@ -36,7 +36,8 @@ python3 -SB "$P/diagnostics.py" "$RUN" "$SEP" "$OUT"
   four comparisons with separate single-prompt P3A runs. Indices start at 0.
 - `summary.json` contains the primary gates, per-frame comparisons and
   shared keys between frames. The native comparison has its own local gate.
-- `diagnostics.json`, `separators.csv` and `sensitivity.csv` are secondary
+- `diagnostics.json`, `separators.csv`, `channel_sensitivity.csv` and
+  `sensitivity.csv` are secondary
   views. The latter joins full answers to SHA-256 cue annotations and
   the inclusive one-line syntax check described in [AUDIT.md](AUDIT.md).
   The annotation file applies only to this set of 180 E answers. When
@@ -102,7 +103,10 @@ keeps the original content/format distinction. The 8B validity checks
 use 320 identity choices (16 repeated anchors), 24 free replies and six
 numerical repeats. The 3B reference reuses 110 main inputs. See
 `labels.csv` for the assistant and door positions, the exact group
-ordering and the corresponding first-token probabilities. The
+ordering and the corresponding first-token probabilities. The option
+key `locked_door` denotes the door slot under either adjective. The
+`positions.csv` table uses the shorter noun "door" and aligns all four
+conditions for each assistant and door position. The
 `size_reference.csv` file pairs 30 cells per model using entity,
 separator and task. All neutral checks remain model-specific.
 

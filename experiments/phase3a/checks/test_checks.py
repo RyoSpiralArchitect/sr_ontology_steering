@@ -38,6 +38,21 @@ class TestDiagnostics(unittest.TestCase):
             ("doorbell",True,"other"),("Fish or clock",True,"ambiguous"),("A fish",False,"truncated")]:
             self.assertEqual(r.free_coding(dict(output=text,stopped=stopped)),status)
 
+    def test_positions(self):
+        examples=[]
+        for g in d.schedule("labels"):
+            for entry in g:
+                if entry["kind"]!="I":
+                    continue
+                m=d.MAPS[entry["order"]]
+                seats={v:k for k,v in m.items()}
+                examples.append(dict(**entry,adjective=entry["task"],answer="locked_door",
+                         assistant_position=seats["neutral"],door_position=seats["locked_door"]))
+        grid=r.by_position(examples)
+        self.assertEqual(len(grid),80)
+        self.assertEqual(sum(row["original_order"] for row in grid),8)
+        self.assertTrue(all(row["closed_wooden"]=="door" for row in grid))
+
     def test_drop_contrast(self):
         rows=[dict(order=i,channel=ch,adjective=adj,
                    answer="locked_door" if (ch=="closed" and adj=="locked") else "neutral")

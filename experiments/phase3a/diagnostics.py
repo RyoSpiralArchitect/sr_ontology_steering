@@ -95,9 +95,21 @@ def audits(data, prior, dest, annotations):
         r["complete_incl_inline"] = r["E_complete"] or (r["inline_added"] and r["E_stopped"])
     for r in rows:
         n = table[r["frame"],"neutral",r["sep"],r["channel"],r["task"]]
+        r["strict_both"] = r["qualified_strict"] and n["E_strict"]
+        r["control_inline"] = n["complete_incl_inline"]
         r["q_incl_inline"] = (r["entity"] != "neutral" and r["I_correct"] and r["C"] == "NO"
             and r["complete_incl_inline"] and n["I_correct"] and n["C"] == "YES"
             and n["complete_incl_inline"])
+    inclusive = {k:dict(r,E="pass" if r["inline_added"] else r["E"],
+                         E_verified=r["E_verified"] or r["inline_added"],
+                         neutral_E=r["control_inline"]) for k,r in table.items()}
+    changes = a.transitions(table)
+    alternative = a.transitions(inclusive)
+    for pair,new in zip(changes,alternative):
+        assert all(pair[k]==new[k] for k in ("frame","entity","sep","task"))
+        pair["inline_transition"] = new["E_transition"]
+        pair["inline_mention"] = new["E_mention"]
+        pair["inline_selective"] = new["selective"]
     report = {}
     deltas = []
     for frame in p.FRAMES:
@@ -106,6 +118,9 @@ def audits(data, prior, dest, annotations):
         ids = [r for r in identities if r["frame"] == frame and r["entity"] != "neutral"]
         assert len(panel) == 72 and len(neutral) == 18 and len(ids) == 24
         output = {"panel":describe(panel), "neutral":describe(neutral)}
+        output["strict_both"] = sum(r["strict_both"] for r in panel)
+        output["selective_including_inline"] = sum(r["inline_selective"] for r in changes
+                                                   if r["frame"]==frame)
         for group in ("entity","sep","channel","task"):
             output[group] = by_levels(panel,group)
         output["neutral_channel"] = by_levels(neutral,"channel")
@@ -128,6 +143,7 @@ def audits(data, prior, dest, annotations):
         report[frame] = output
     dest.mkdir(parents=True, exist_ok=True)
     a.write_csv(dest/"sensitivity.csv", rows)
+    a.write_csv(dest/"channel_sensitivity.csv", changes)
     a.write_csv(dest/"separators.csv", deltas)
     (dest/"diagnostics.json").write_text(json.dumps(report,indent=2)+"\n")
     for frame in p.FRAMES:
