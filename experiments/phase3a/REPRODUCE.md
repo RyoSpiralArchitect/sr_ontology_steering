@@ -108,7 +108,10 @@ key `locked_door` denotes the door slot under either adjective. The
 `positions.csv` table uses the shorter noun "door" and aligns all four
 conditions for each assistant and door position. The
 `size_reference.csv` file pairs 30 cells per model using entity,
-separator and task. All neutral checks remain model-specific.
+separator and task. All neutral checks remain model-specific. The
+`paired` section of the diagnostic summary reports execution transitions
+on all transformed pairs. Its `qualified_3B` and `qualified_8B` counts
+are restricted to pairs where both assistant controls passed.
 
 For fresh inference use the CPU variables above, the same MODEL8 and a
 local Llama 3.2 3B Instruct checkpoint in MODEL3 (matching the bridge3

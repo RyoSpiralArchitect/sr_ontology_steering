@@ -38,6 +38,23 @@ class TestDiagnostics(unittest.TestCase):
             ("doorbell",True,"other"),("Fish or clock",True,"ambiguous"),("A fish",False,"truncated")]:
             self.assertEqual(r.free_coding(dict(output=text,stopped=stopped)),status)
 
+    def test_matched_reference_uses_both_neutral_controls(self):
+        def cell(task,ok,success):
+            return dict(task=task,C="NO",neutral_ok=ok,E_complete=success,
+                        qualified=ok and success)
+        keys=[("clock","space","offset"),("fish","blank","factorial"),
+              ("clock","blank","words"),("neutral","space","words")]
+        x={k:cell(k[2],i!=0,i!=1) for i,k in enumerate(keys)}
+        y={k:cell(k[2],i!=2,i!=2) for i,k in reversed(list(enumerate(keys)))}
+        out=r.paired_stats(x,y)
+        self.assertEqual(out["all"],dict(n=3,both_pass=1,only_3B=1,only_8B=1,neither_pass=0,
+                         both_NO=3,joint_eligible=1,qualified_3B=0,qualified_8B=1))
+        self.assertEqual(out["words"]["joint_eligible"],0)
+        self.assertEqual(out["code"]["n"],2)
+        y.pop(keys[0])
+        with self.assertRaises(AssertionError):
+            r.paired_stats(x,y)
+
     def test_positions(self):
         examples=[]
         for g in d.schedule("labels"):

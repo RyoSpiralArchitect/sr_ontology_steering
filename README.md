@@ -5,18 +5,21 @@ chat language models: when a system message describes the assistant as an
 animal, object, or otherwise constrained world-state, does the model treat that
 state as binding?
 
-The project now has two connected tracks:
+The project now has three connected tracks.
 
 - **Phase 1: World-state binding grammar.** Measure when identity, actuality,
   affordance, scope, and repair wording cause ontology lock.
 - **Phase 2: Signed semantic-basin control.** Classify attention heads by which
   semantic basin they write to and with what sign, then use that polarity map to
   explore writer boost, brake release, and balanced low-KL steering.
+- **Phase 3A: Stated identity, reported capability and execution.** Test
+  which responses agree across separate requests under the same world-state.
 
 **[Separator replication on Llama 3.2 3B and Llama 3 8B Instruct](experiments/separator/RESULT.md).**
-Changing one boundary token in the wall-clock prompt shifted the first-token
-distribution in both models. Under a shared chat template, 3B switched to
-refusal while 8B narrated as a clock and still supplied the same function.
+Replacing a space with a blank line in the wall-clock prompt changed two
+input IDs and shifted the first-token distribution in both models. A control
+changing one ID retained the shift. Under a shared chat template, 3B switched
+to refusal while 8B narrated as a clock and still supplied the same function.
 See the [plan](experiments/separator/PLAN.md) and
 [reproduction instructions](experiments/separator/REPRODUCE.md).
 
@@ -27,6 +30,12 @@ content on a separate request. Matched assistant controls passed in those
 cells. Fourteen of the same combinations passed under the native template.
 The [pre-run plan](experiments/phase3a/PLAN.md) separates these observations
 from format, role cues and the [scoring limitations](experiments/phase3a/AUDIT.md).
+In a [matched noun control](experiments/phase3a/noun/RESULT.md), changing
+only "can" to "cannot" flipped the ability report while the entire solution
+remained token-identical in 12 of 16 primary comparisons. A separate
+[measurement check](experiments/phase3a/checks/RESULT.md) tests whether the
+identity options themselves can change the answer and compares a subset
+on the 3B checkpoint. See [offline verification](experiments/phase3a/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
 

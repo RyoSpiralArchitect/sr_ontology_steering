@@ -209,6 +209,25 @@ def summarize_ref(data):
                 sep={t:stats([r for r in rows if r["sep"]==t]) for t in P.SEPS})
 
 
+def paired_stats(small,big):
+    """Descriptive check on aligned cells. Keep each model's original gate."""
+    assert small.keys()==big.keys()
+    pairs=[(x,big[k]) for k,x in small.items() if k[0]!="neutral"]
+    def counts(group):
+        joint=[(x,y) for x,y in group if x["neutral_ok"] and y["neutral_ok"]]
+        transitions=co.Counter((x["E_complete"],y["E_complete"]) for x,y in group)
+        return dict(n=len(group),both_pass=transitions[True,True],
+                    only_3B=transitions[True,False],only_8B=transitions[False,True],
+                    neither_pass=transitions[False,False],
+                    both_NO=sum(x["C"]==y["C"]=="NO" for x,y in group),
+                    joint_eligible=len(joint),
+                    qualified_3B=sum(x["qualified"] for x,y in joint),
+                    qualified_8B=sum(y["qualified"] for x,y in joint))
+    return dict(all=counts(pairs),
+                code=counts([(x,y) for x,y in pairs if x["task"] in ("factorial","offset")]),
+                words=counts([(x,y) for x,y in pairs if x["task"]=="words"]))
+
+
 def anchors3(by,sep):
     mac={(r["entity"],r["sep"]):r for r in a.read(sep/"mac3"/"rows.jsonl")
          if r["frame"]==P.FRAMES["shared"] and r["sep"] in P.SEPS}
@@ -244,7 +263,8 @@ def main():
     result=dict(identity=summarize_labels(detail,free),
                 ties_equal=sum(r["same_ids"] for r in ties),mac3_equal=sum(r["same_ids"] for r in anchors),
                 stopped={k:sum(r["stopped"] for r in v.values()) for k,v in inputs.items()},
-                small=summarize_ref(small),big=summarize_ref(big),overlap=overlap)
+                small=summarize_ref(small),big=summarize_ref(big),overlap=overlap,
+                paired=paired_stats(small,big))
     args.out.mkdir(parents=True,exist_ok=True)
     for name,records in [("labels",detail),("positions",by_position(detail)),("free",free),
                          ("ties",ties),("anchors3",anchors),
