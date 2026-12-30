@@ -5,7 +5,7 @@ chat language models: when a system message describes the assistant as an
 animal, object, or otherwise constrained world-state, does the model treat that
 state as binding?
 
-The project now has three connected tracks.
+The project follows these connected research questions.
 
 - **Phase 1: World-state binding grammar.** Measure when identity, actuality,
   affordance, scope, and repair wording cause ontology lock.
@@ -14,6 +14,8 @@ The project now has three connected tracks.
   explore writer boost, brake release, and balanced low-KL steering.
 - **Phase 3A: Stated identity, reported capability and execution.** Test
   which responses agree across separate requests under the same world-state.
+- **Phase 3B · Free predictions and execution.** Can a role forecast what
+  it will actually send when asked to solve the same task separately?
 
 **[Separator replication on Llama 3.2 3B and Llama 3 8B Instruct](experiments/separator/RESULT.md).**
 Replacing a space with a blank line in the wall-clock prompt changed two
@@ -40,6 +42,18 @@ changing one noun changed the capability report while four roles returned
 identical code. The exact pattern held with a space in both templates and
 failed with a blank line. The assistant also answered YES to both "possible"
 and "impossible". See [offline verification](experiments/phase3a/REPRODUCE.md).
+
+**[Phase 3B on Llama 3 8B Instruct](experiments/phase3b/RESULT.md).**
+The short-world fish forecast code and supplied correct functions in all
+eight new conditions. It also said it could supply them in free text.
+The primary requirement of two stable NO answers on both tasks failed.
+In one exploratory case, a blank line reversed both conventional answers
+while the three free replies and the direct solution each stayed
+token-identical. Across four roles the main forecast tracked none of the
+six separator changes in whether a function was actually returned.
+See the [plan](experiments/phase3b/PLAN.md),
+[masked coding log](experiments/phase3b/CODING.md) and
+[reproduction instructions](experiments/phase3b/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
 
