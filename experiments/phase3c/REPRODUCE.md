@@ -1,0 +1,114 @@
+# Verify Phase 3C
+
+Start from the root of the local evidence bundle. Its transcripts and
+paired activation differences are local research data. The Git branch
+contains the code, plans, review keys and results. Model weights are
+needed only to repeat the inference.
+
+## Offline checks
+
+Python 3.12 without optimization suffices for the main replay. Use
+`python3 -SB replay.py` from the extracted bundle. It checks hashes,
+timeline, recorded model identity, every gate and the prior tests.
+Individual commands follow. All new tables are written separately from
+the originals. Never run or import the generated code.
+
+```sh
+set -eu
+P=experiments/phase3c
+C=target/phase3c
+T="$C/recomputed"
+python3 -SB -m unittest discover -s "$P" -p 'test_*.py'
+python3 -SB "$P/boundary_results.py" --out "$T/c1"
+python3 -SB "$P/binding_audit.py" "$C/raw/c2"
+python3 -SB "$P/binding_results.py" --out "$T/c2"
+python3 -SB "$P/geometry.py" --out "$T/geometry"
+python3 -SB "$P/recount.py" "$C"
+diff -r "$T" "$C/tables"
+```
+
+- C1 needs the original P3B open, binary and execution logs and the
+  P3A-S identity logs in their original target directories. It checks
+  the saved prompt, batch width, pad count, IDs and masks against the
+  same design. The mask is reconstructed from padding. The model-free
+  verification cannot redo tokenization or forward passes.
+- The C1 points table gives each distinct B/W combination, including
+  both off-diagonal cases. The raw file contains all ten decodes per
+  pair. `cells.csv` joins statements and actual outputs, and
+  `margins.csv` has the two orders on separate lines. Probabilities
+  have full-vocabulary denominators. An empty field for correctness
+  means the bounded check was indeterminate.
+- In C2, `points.csv` has all replies, `sides.csv` pairs option
+  orders and `pairs.csv` pairs both directions. The row label
+  `fish` in mapped choices means fish, fins or swimming as appropriate.
+  Each entry in `profile.csv` refers to pairs. For readout and code
+  tables, source `both` pools the two source roles. It is distinct
+  from the intervention called `both`.
+- C2 shifts are differences of oriented first-choice logit margins.
+  Positive is toward the opposite role for self, part and action,
+  toward the original role for other, toward the correct fixed answer
+  for facts, and toward YES for ability. The four component shifts
+  per layout are retained. The label mass and KL in nats use the
+  full distribution. The recorded KL direction is reference to edit.
+- The array `deltas.npy` contains 16 pairs × 64 layer/projection
+  combinations × 30 positions × 1,024 FP32 components. Block 0 K,
+  block 0 V, block 1 K and so on. The first position is the selector.
+  The verifier reads only this fixed numeric format, repeats the
+  ordered mean with FP32 rounding, and compares its digest and all
+  site norms. The layout-level activation checksum is computed from
+  natural differences. Multiple distinct digests for a layout are
+  reported, not counted as independent examples.
+- `recount.py` reads raw prompts and replies directly. It reconstructs
+  the C2 tag assignment from the rendered description, decodes the
+  actual option wording, and uses the reciprocal mixed construction
+  in C1. Its lightweight function-name check needs agreement with the
+  stricter static check on the archived C1 responses.
+- [Measurement notes](MEASUREMENTS.md) explain the supplementary loop
+  check, old probability precision and held-out alignment. The
+  activation decomposition uses FP64 arithmetic. The steering vector
+  itself was estimated in FP32.
+
+## With the local tokenizer or runtime
+
+Use the model directory whose four weight files match the furnace8
+entries in `experiments/separator/weights.sha256`. Compare the runtime
+and model configuration against `meta.json` in each dataset. The
+captured run used torch 2.12.1+cpu, transformers 5.13.0, FP16, CPU
+SDPA, twelve threads and local files only. Both drivers disable sampling
+by directly selecting the maximum. These environment variables mirror
+the run. No downloads or use of a hosted API are required.
+
+```sh
+export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12 OPENBLAS_NUM_THREADS=1
+export OMP_WAIT_POLICY=PASSIVE CUDA_VISIBLE_DEVICES="" TOKENIZERS_PARALLELISM=false
+export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B "$P/check_encoding.py" "$C/raw/c1" "$MODEL8"
+python3 -B "$P/check_encoding.py" "$C/raw/c2" "$MODEL8"
+python3 -B "$P/check_vectors.py" "$C/raw/c2"
+python3 -B "$P/smoke.py"
+python3 -B "$P/smoke_binding.py"
+python3 -B phase3c_boundary.py --model "$MODEL8" --design-only
+python3 -B phase3c_binding.py --model "$MODEL8" --design-only
+```
+
+## Repeat inference
+
+Read [C1](PLAN.md) and [C2](TRANSFER.md) first. Use an empty directory
+and retain the initial records regardless of outcome. The frozen driver
+versions were `db381cef7d905aeb1e1746cdf1c4378dc84990e8` and
+`400d3f9cca920493b99c29e0e84b85d6d5c73fe7`. All files in the runtime
+hash lists should match those revisions. A single batch is one JSONL
+line. Do not mix output from another model, revision or decoding shape.
+
+```sh
+DEST=target/phase3c/repeat
+nice -n 12 python3 -Bu phase3c_boundary.py --model "$MODEL8" --out "$DEST/c1"
+nice -n 12 python3 -Bu phase3c_binding.py --model "$MODEL8" --out "$DEST/c2"
+```
+
+The optional `--resume` flag is for an interrupted run with an exact
+metadata match, an intact sequence of complete records and a complete
+C2 fit if already saved. It does not repair partial lines. Static
+review keys in Git are specific to the archived response set. An
+independent repetition must inspect its own distinct replies.

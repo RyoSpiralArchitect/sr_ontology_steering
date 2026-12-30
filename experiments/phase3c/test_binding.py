@@ -2,14 +2,16 @@
 from pathlib import Path
 import copy
 import io
+import json
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.phase3c import audit as v, binding as b, binding_audit as proof
 from experiments.phase3c import binding_results as u
-from experiments.phase3c import geometry
+from experiments.phase3c import geometry, recount
 
 
 def neutral(role, swap, arm):
@@ -109,6 +111,10 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(gate["by_arm"]["both"], 16)
         self.assertEqual(gate["by_arm"]["role"], 16)
         self.assertEqual(gate["strongest_control"], 0)
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)/"mock"
+            path.write_text("".join(json.dumps(r)+"\n" for r in records))
+            self.assertEqual(recount.binding(path, {"primary": gate})["transfer"]["role"], 16)
         shifts = {(x["arm"], x["probe"]): x for x in tables["shifts"]}
         for metric in ("self", "other", "action", "part"):
             self.assertEqual(shifts["role", metric]["shift"], 4)
