@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.phase3c import audit as v, binding as b, binding_audit as proof
 from experiments.phase3c import binding_results as u
-from experiments.phase3c import geometry, recount
+from experiments.phase3c import geometry, recount, coupling
 
 
 def neutral(role, swap, arm):
@@ -111,6 +111,12 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(gate["by_arm"]["both"], 16)
         self.assertEqual(gate["by_arm"]["role"], 16)
         self.assertEqual(gate["strongest_control"], 0)
+        paired = {r["arm"]: r for r in coupling.c2(tables["sides"])}
+        for key in ("self_flip", "other_also_flips", "part_also_flips",
+                    "ability_stable", "fixed_execution_ids", "both_code_pass"):
+            self.assertEqual(paired["role"][key], 32)
+        self.assertEqual(paired["role"]["also_says_other_is_target"], 0)
+        self.assertEqual(paired["tag"]["self_flip"], 0)
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)/"mock"
             path.write_text("".join(json.dumps(r)+"\n" for r in records))

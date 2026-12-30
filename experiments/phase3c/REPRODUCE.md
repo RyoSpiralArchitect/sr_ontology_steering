@@ -23,6 +23,7 @@ python3 -SB "$P/boundary_results.py" --out "$T/c1"
 python3 -SB "$P/binding_audit.py" "$C/raw/c2"
 python3 -SB "$P/binding_results.py" --out "$T/c2"
 python3 -SB "$P/geometry.py" --out "$T/geometry"
+python3 -SB "$P/coupling.py" --out "$T/coupling"
 python3 -SB "$P/recount.py" "$C"
 diff -r "$T" "$C/tables"
 ```
@@ -67,6 +68,13 @@ diff -r "$T" "$C/tables"
   check, old probability precision and held-out alignment. The
   activation decomposition uses FP64 arithmetic. The steering vector
   itself was estimated in FP32.
+- The descriptive coupling tables were added after seeing the two
+  lead C1 fish and before C2. In C1, count the four single-position
+  contrasts separately. In C2, count individual source roles that
+  switched a previously correct self report. Compare the other
+  entity, ability report and delivered code in independent requests
+  under the same intervention. These are associations between
+  answers. The model never sees an earlier answer.
 
 ## With the local tokenizer or runtime
 
