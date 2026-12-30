@@ -99,3 +99,28 @@ IDs from the scan and top IDs from the lens. The frozen pre-scan scorer
 is retained with the evidence. Run `python3 -SB "$P/recount.py"` after
 the main tables to check the selected head and transfer totals a second
 way.
+
+After inspecting the noun windows, three descriptive tables were added
+in `paths.py`. They do not change transfer or selection.
+
+- `paths.csv` links the unprompted forecast to the supplied stems by
+  exact token IDs within the same intervention. Only the noun is edited
+  here. A last-position head exchange would move with the stem, making
+  the two treatments different. Zero-based `free_index` records the
+  first bubbles ID in the 24-token free clip. `common` counts exact
+  common IDs with that recipient's unedited clip. For A, S and B,
+  `reached` requires the entire supplied prefix. Compare subsequent IDs
+  only if the prefix was reached. Blank comparisons indicate no overlap.
+  `whole_clip` means the free clip was long enough to compare the
+  entire supplied-prefix continuation. Count mirrored and sham rows
+  as reconstruction checks, never independent data.
+- `mirrors.csv` checks both ways to enforce the same outgoing noun
+  signal. The other recipient with the complementary window should
+  reproduce the original treatment by the causal mask.
+- `holding.csv` records the differences induced by holding H or H4
+  fixed during D. Use the same positions and number of heads for the
+  matched comparison. A positive `hold_change` means a higher target
+  log odds on fish, or lower on clock, relative to D. `contrast`
+  subtracts the matching control's change. Only when D moved the
+  score in the predicted direction can this represent movement
+  back toward the original. No ratio or causal proportion is assumed.

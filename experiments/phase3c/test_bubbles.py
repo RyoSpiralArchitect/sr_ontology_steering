@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.phase3c import audit as v
-from experiments.phase3c.bubbles import design as d, results as r, verify
+from experiments.phase3c.bubbles import design as d, results as r, verify, paths
 
 
 def spec(layout, point):
@@ -26,6 +26,34 @@ def perfect(layout, point):
 
 
 class BubbleTest(unittest.TestCase):
+    def test_only_compare_reached_prefixes(self):
+        diff = paths.follow([1, 2, 4], [1, 3], [4])
+        self.assertFalse(diff["reached"])
+        self.assertIsNone(diff["same_first"])
+        capped = paths.follow([1, 2, 4], [1, 2, 4], [9])
+        self.assertTrue(capped["reached"])
+        self.assertIsNone(capped["same_overlap"])
+        part = paths.follow([1, 2, 4], [1, 2], [4, 5])
+        self.assertTrue(part["same_overlap"])
+        self.assertFalse(part["whole_clip"])
+        different = paths.follow([1, 2, 4, 6], [1, 2], [4, 5])
+        self.assertTrue(different["same_first"])
+        self.assertFalse(different["same_overlap"])
+        self.assertTrue(different["whole_clip"])
+        self.assertEqual(paths.common_prefix([1, 2, 4], [1, 2]), 2)
+
+    def test_hold_sign_and_pairing(self):
+        item = perfect(d.FOCUS, "B")
+        for i, out in enumerate(item["replies"]):
+            out.update(arm=d.TEST[i//2], base=i%2)
+            if out["arm"] in ("D", "omit"):
+                out["odds"] *= -1
+            if out["arm"] == "D_keep_control":
+                out["odds"] = 0.
+        hold = list(paths.keep([item]))
+        self.assertEqual([x["d_effect"] for x in hold], [.5]*4)
+        self.assertEqual([x["contrast"] for x in hold], [.25, .25, 0., 0.])
+
     def test_equal_factors(self):
         from itertools import product
         text = {bits: d.story(bits) for bits in product(range(2), repeat=4)}

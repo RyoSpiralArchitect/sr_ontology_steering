@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from experiments.phase3c import audit as v, boundary as c1
-from experiments.phase3c.bubbles import design as d, verify, atlas
+from experiments.phase3c.bubbles import design as d, verify, atlas, paths
 
 CUE = ("noun", "container", "body", "restriction")
 
@@ -209,6 +209,10 @@ def build(target=v.TARGET):
     transfer, primary = gate(data, checks)
     summary = dict(chosen=chosen, primary=primary, checks=verify.report(checks))
     tables["layer_comparison"], summary["post_scan"] = atlas.summarize(data["scan"])
+    batches = data["window"] + data["transfer"]
+    tables["paths"] = list(paths.tracks(batches))
+    tables["mirrors"] = list(paths.mirrors(batches))
+    tables["holding"] = list(paths.keep(data["transfer"]))
     pair = list(effects(data))
     cue = contrasts(data["story"])
     rows = list(points(data))
