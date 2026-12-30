@@ -102,3 +102,54 @@ The [frozen gate](TRANSFER.md) deliberately separates identity from
 what the model says it can do and the function it actually supplies.
 Those are separate conversations. A similar-looking reply is not a
 causal bridge between them.
+
+### Two more checks defined before the C2 run
+
+These are descriptive diagnostics added after C1 and the C3 discovery
+scan. Neither changes the original gate or requires new model calls.
+
+**Complementary swaps.** Take a fish selector with a clock tail.
+It can be constructed by swapping the selector on the clock recipient
+or the tail on the fish recipient. Both clamp the same keys and values
+at every position of the same cut. By the argument above the two edited
+outputs must agree in exact arithmetic. The same holds for the other
+combination. Compare both constructions on all 272 paired questions
+by their initial logit hashes and generated IDs. Do not compare the
+KL numbers directly as their reference distributions differ.
+With exact matches the role contrasts of the two arms must be negatives
+of each other. These are two views of the same four corners. This
+symmetry need not hold for learned displacements.
+
+**Separating the role from answer order.** An H response might be an
+answer about the role or a preference for the first option. In each
+question type, arm, tag family and frame, take the initial raw H minus
+J logit, multiplying it by −1 when H means clock, gears or ticking.
+Positive values now favor the fish side. Record four signs, positive
+in the following cases and negative otherwise.
+
+| Term | Positive case |
+| --- | --- |
+| role | Fish is selected in the original input |
+| tag | Tag zero (X or P) denotes fish |
+| mention | The first entity mentioned is fish |
+| order | The first option H is fish, fins or swimming |
+
+These are all 16 combinations. For each sign or product of signs,
+average the margin times that sign over the 16 settings. Include
+the mean. The 16 coefficients reconstruct every margin exactly.
+For example a constant preference for the first option loads on
+`order`. Preference for the first mention loads on `mention`.
+The product `role_tag` is positive when the selector names X or P,
+while `role_mention` is positive when the first mention is assigned.
+A preference for a fixed noun goes into the mean.
+
+If assignment controls answers, the unedited `role` term should be
+positive for self, part and action, negative for other, and small for
+both fixed facts. The two fixed facts should load on `tag` with
+opposite signs. The signed intervention seeks to reverse the first
+pattern and preserve the second. These coefficients are half differences
+of means. Pool the four tag-family and frame cells equally, also showing
+their ranges. In this design the H label and the first listed option
+are inseparable. The tag alphabet and its wording also vary together.
+All initial scores contribute, even for an invalid continuation. Label
+agreement, free naming and the primary gate retain their own criteria.

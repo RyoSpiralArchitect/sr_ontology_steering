@@ -24,7 +24,10 @@ python3 -SB "$P/binding_audit.py" "$C/raw/c2"
 python3 -SB "$P/binding_results.py" --out "$T/c2"
 python3 -SB "$P/geometry.py" --out "$T/geometry"
 python3 -SB "$P/coupling.py" --out "$T/coupling"
+python3 -SB "$P/axes.py" --out "$T/axes"
+python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/recount.py" "$C"
+python3 -SB "$P/bubbles/recount.py" "$C"
 diff -r "$T" "$C/tables"
 ```
 
@@ -75,6 +78,10 @@ diff -r "$T" "$C/tables"
   entity, ability report and delivered code in independent requests
   under the same intervention. These are associations between
   answers. The model never sees an earlier answer.
+- `axes.py` compares complementary C2 selector and tail swaps and
+  decomposes the H/J margins. See [the definitions](CAUSAL.md).
+  For the C3 head scan, noun interventions and payload, see
+  [the dedicated verification guide](bubbles/REPRODUCE.md).
 
 ## With the local tokenizer or runtime
 
