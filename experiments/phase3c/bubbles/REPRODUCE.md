@@ -13,7 +13,9 @@ set -eu
 P=experiments/phase3c/bubbles
 C=target/phase3c
 python3 -SB "$P/results.py" --out "$C/recomputed/c3"
+python3 -SB "$P/message.py" --out "$C/recomputed/message"
 diff -r "$C/tables/c3" "$C/recomputed/c3"
+diff -r "$C/tables/message" "$C/recomputed/message"
 python3 -SB -m unittest discover -s experiments/phase3c -p test_bubbles.py
 ```
 
@@ -124,3 +126,18 @@ in `paths.py`. They do not change transfer or selection.
   subtracts the matching control's change. Only when D moved the
   score in the predicted direction can this represent movement
   back toward the original. No ratio or causal proportion is assumed.
+
+The separate `message.py` tables were specified after seeing the C1
+and short-world discovery outputs and before the detailed C3 runs.
+They require the C1 rows. In `message/stems.csv`, compare the spontaneous
+will reply with the long and contracted stems. Also check the asterisk
+before gl against the start of the actual request. In `messages.csv`
+a replay requires the exact C1 output IDs, including the stop. Two
+literal fragments from P3B flag reversed content or the inability
+phrase for inspection. Different or ambiguous continuations retain
+`inspect`. Read the full continuation in all cases. `differences.csv`
+uses the character minus letter **logit** margin. A positive contraction
+effect means a higher margin after I'll than after I will. For each
+source and destination the two routes connecting opposite corners
+give the same total. This equality is arithmetic. It is not evidence
+for either causal path on its own.

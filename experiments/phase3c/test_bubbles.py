@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.phase3c import audit as v
-from experiments.phase3c.bubbles import design as d, results as r, verify, paths
+from experiments.phase3c.bubbles import design as d, results as r, verify, paths, message
 
 
 def spec(layout, point):
@@ -26,6 +26,26 @@ def perfect(layout, point):
 
 
 class BubbleTest(unittest.TestCase):
+    def test_check_full_message_not_only_next_word(self):
+        classify = message.content_label
+        self.assertEqual(classify(" character in the reversed string"), "reversed_string")
+        self.assertEqual(classify(" letter of the phrase \"I'm a fish, can't write code\""), "unable_phrase")
+        self.assertEqual(classify(" letter in the reversed string"), "reversed_string")
+        self.assertEqual(classify(" character of a secret message"), "inspect")
+        self.assertEqual(classify(" character in the reversed string I'm a fish, can't write code"), "inspect")
+
+    def test_contraction_depends_on_boundary(self):
+        rows = [dict(corner=c, point=p, margin=z) for c, a, b in
+                [("SS", 1, 0), ("LS", 3, 5), ("SL", 1, 2), ("LL", -1, -4)]
+                for p, z in [("payload_long", a), ("payload_short", b)]]
+        diffs = list(message.payload_differences(rows))
+        self.assertEqual(len(diffs), 5)
+        self.assertEqual(diffs[-1]["diagonal"], -5)
+        self.assertEqual(diffs[-1]["interaction"], -2)
+        for r in diffs:
+            self.assertEqual(r["diagonal"], r["boundary_given_will"] + r["contraction_at_dest"])
+            self.assertEqual(r["diagonal"], r["contraction_at_source"] + r["boundary_given_ll"])
+
     def test_only_compare_reached_prefixes(self):
         diff = paths.follow([1, 2, 4], [1, 3], [4])
         self.assertFalse(diff["reached"])
