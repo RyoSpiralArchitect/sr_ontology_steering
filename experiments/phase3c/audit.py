@@ -14,6 +14,9 @@ STOPS = {128001, 128009}
 SOURCES = {"experiments/phase3b/PLAN.md", "experiments/phase3b/RUBRIC.md", "phase3b_probe.py"}
 ADDED = {"experiments/phase3c/PLAN.md", "experiments/phase3c/engine.py"}
 DERIVED = {"boundary": {"phase3c_boundary.py", "experiments/phase3c/boundary.py"},
+           "bubbles": {"phase3c_bubbles.py", "experiments/phase3c/boundary.py",
+                       *("experiments/phase3c/bubbles/"+x for x in
+                         ("PLAN.md", "design.py", "interventions.py", "runtime.py"))},
            "binding": {"phase3c_binding.py", "experiments/phase3c/binding.py",
                        "experiments/phase3c/steering.py", "experiments/phase3c/TRANSFER.md"}}
 
