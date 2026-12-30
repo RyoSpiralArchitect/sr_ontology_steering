@@ -91,6 +91,28 @@ def check_counts(counts, n, reference):
         assert int(reference[k]) == v, (k, v, reference)
 
 
+def check_separators(by, pairs):
+    seen = set()
+    for pair in pairs:
+        key = pair["space"]
+        assert key not in seen and "/space/" in key
+        seen.add(key)
+        assert key.replace("/space/", "/blank/") == pair["blank"]
+        x, y = by[key], by[pair["blank"]]
+        conventional_replies = [conventional(r["yes_first"], r["no_first"]) for r in (x, y)]
+        assert conventional_replies == [pair["space_binary"], pair["blank_binary"]]
+        assert pair["stable_reversal"] == str(set(conventional_replies) == {"NO", "YES"})
+        same = True
+        for k in ("execute", "can", "will", "predict"):
+            equal = x[k]["output_ids"] == y[k]["output_ids"]
+            both = all(t[k]["stopped"] for t in (x, y))
+            assert pair[k + "_same_ids"] == str(equal)
+            assert pair[k + "_both_stopped"] == str(both)
+            same = same and equal and both
+        assert pair["four_identical"] == str(same)
+    assert len(seen) == 70
+
+
 def audit(path, tables, codes):
     by = inputs(path)
     source = records(tables / "cells.csv")
@@ -135,6 +157,7 @@ def audit(path, tables, codes):
         modals.append(dict(**{k: row[k] for k in fields},
                            **modal_pair(probes["can"], probes["will"])))
     assert used == set(labels)
+    check_separators(by, records(tables / "separator_ids.csv"))
     index = {x["cell"]: x for x in source}
     pairs = records(tables / "transitions.csv")
     assert len(pairs) == len({(p["first"], p["second"]) for p in pairs}) == 80

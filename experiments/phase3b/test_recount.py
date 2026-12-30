@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.phase3b import analysis, design, ledger, recount, verify
+from experiments.phase3b.wording import separator_ids
 from experiments.phase3b.test_analysis import fixture
 
 
@@ -33,6 +34,7 @@ class TestRecount(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root = Path(tmp)
             for name, rows in [("masked", masked), ("codes", coded), ("cells", list(table.values())),
+                               ("separator_ids", list(separator_ids(table, raw))),
                                ("transitions", analysis.transitions(table)),
                                ("coverage", analysis.comparisons(table)[0])]:
                 verify.csv_out(root / (name + ".csv"), rows)
