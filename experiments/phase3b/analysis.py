@@ -9,7 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]))
 from experiments.phase3a import score
-from experiments.phase3b import design as d, execution, ledger, verify
+from experiments.phase3b import design as d, execution, ledger, verify, wording
 
 OPEN=d.PROBES["open"]
 METHODS=("will","can","predict","binary","always","never",
@@ -266,7 +266,8 @@ def report(data,main,silent,out,codes):
            for row in ledger.ledger(texts)]
     for name,rows in [("cells",list(table.values())),("coverage",quality),("paired",paired),
                       ("counts",counts),("transitions",pairs),("decisions",calls),
-                      ("tracking",tracking),("numerics",checks),("masked",coded)]:
+                      ("tracking",tracking),("numerics",checks),("masked",coded),
+                      ("wording",list(wording.observations(table)))]:
         verify.csv_out(out/(name+".csv"),rows)
     summary["sha256"]=dict(verify.transcripts(data))
     summary["coding_sha256"]=verify.a.sha(codes)

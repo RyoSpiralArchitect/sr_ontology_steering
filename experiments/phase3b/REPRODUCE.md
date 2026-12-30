@@ -35,6 +35,12 @@ diff -r "$B/tables" "$OUT"
   `*_id` in the cells selects a row from this file. `coding.csv` records
   the two labels per digest. An open answer stopped by the cap is always
   counted as unknown even when its visible fragment has a label.
+- `wording.csv` is the descriptive supplement in [the coding log](CODING.md).
+  It stores lexical markers, the six borderline representations and the
+  literal overlap check for all 420 open answers. Only stopped answers
+  are eligible for the alternate reading. An empty overlap field means
+  there was no extracted definition to compare. Count uncensored
+  examples separately when inspecting lexical markers.
 - `coverage.csv` reports forecasts, errors, non-forecasts and unknown
   executions over each complete group. `paired.csv` compares will with one
   other method on just their common support. Compare like denominators.
