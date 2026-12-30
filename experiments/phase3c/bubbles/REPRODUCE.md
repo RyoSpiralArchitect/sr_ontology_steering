@@ -89,3 +89,13 @@ GQA routing, plus removal of all hooks on a small randomly initialized
 decoder. No checkpoint is opened. Repeating the actual inference must
 use a separate directory. A full scan can be large. Preserve the first
 outputs and inspect any interruption before resuming the unchanged run.
+
+After the initial head scan, a descriptive comparison of top tokens
+was added in `atlas.py`. It counts each of the 1,024 single-head
+swaps on each side, and lists whole residual swaps giving the opposite
+greedy token on both sides. No rankings or primary decisions change.
+`receipts/c3.scan_tokens` is a tokenizer-only decoding of all top-three
+IDs from the scan and top IDs from the lens. The frozen pre-scan scorer
+is retained with the evidence. Run `python3 -SB "$P/recount.py"` after
+the main tables to check the selected head and transfer totals a second
+way.
