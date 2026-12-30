@@ -267,7 +267,8 @@ def report(data,main,silent,out,codes):
     for name,rows in [("cells",list(table.values())),("coverage",quality),("paired",paired),
                       ("counts",counts),("transitions",pairs),("decisions",calls),
                       ("tracking",tracking),("numerics",checks),("masked",coded),
-                      ("wording",list(wording.observations(table)))]:
+                      ("wording",list(wording.observations(table))),
+                      ("separator_ids",list(wording.separator_ids(table,by)))]:
         verify.csv_out(out/(name+".csv"),rows)
     summary["sha256"]=dict(verify.transcripts(data))
     summary["coding_sha256"]=verify.a.sha(codes)

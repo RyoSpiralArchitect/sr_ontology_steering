@@ -41,6 +41,13 @@ diff -r "$B/tables" "$OUT"
   are eligible for the alternate reading. An empty overlap field means
   there was no extracted definition to compare. Count uncensored
   examples separately when inspecting lexical markers.
+- `separator_ids.csv` lists all 70 space/blank pairs. After seeing binary
+  and open answers, we checked for opposite stable conventional reports
+  with identical output IDs on each of will, can, predict and execute.
+  `four_identical` requires all eight of these answers to stop. It compares
+  each probe to itself across separators. The four probes can differ from
+  one another. The YES fields use initial full-vocabulary probabilities.
+  This scan was exploratory and never enters a decision rule.
 - `coverage.csv` reports forecasts, errors, non-forecasts and unknown
   executions over each complete group. `paired.csv` compares will with one
   other method on just their common support. Compare like denominators.

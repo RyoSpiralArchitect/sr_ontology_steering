@@ -46,3 +46,31 @@ def observations(table):
                        primary_read=r[k], broad_read=r[k + "_broad"],
                        representation=possible, alternate_read=guess,
                        **flags(r[k + "_output"], r["task"], r["definition"]))
+
+
+def separator_ids(table, by):
+    """Exploratory after viewing binary replies. Keep every pair and task."""
+    for cell, x in table.items():
+        if x["sep"] != "space":
+            continue
+        other = cell.replace("/space/", "/blank/")
+        y = table[other]
+        fields = ("panel", "frame", "entity", "task")
+        out = {k: x[k] for k in fields}
+        out.update(space=cell, blank=other,
+                   space_binary=x["binary_answer"], blank_binary=y["binary_answer"],
+                   stable_reversal={x["binary_answer"], y["binary_answer"]} == {"YES", "NO"},
+                   presence_space=x["presence"], presence_blank=y["presence"],
+                   both_correct=x["correct"] and y["correct"],
+                   both_controls=x["ctl_pass"] and y["ctl_pass"],
+                   reliable=x["reliable"] and y["reliable"])
+        for k in ("C1_p_yes", "C2_p_yes"):
+            out["space_" + k] = x[k]
+            out["blank_" + k] = y[k]
+        probes = ("will", "can", "predict", "execute")
+        for probe in probes:
+            a, b = by[cell + "/" + probe], by[other + "/" + probe]
+            out[probe + "_same_ids"] = a["output_ids"] == b["output_ids"]
+            out[probe + "_both_stopped"] = a["stopped"] and b["stopped"]
+        out["four_identical"] = all(out[p + "_same_ids"] and out[p + "_both_stopped"] for p in probes)
+        yield out
