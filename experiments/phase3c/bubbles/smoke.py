@@ -21,7 +21,7 @@ def verify(result, source=0, destination=2, swapped=False):
 
 def main():
     torch.manual_seed(17461)
-    cfg = LlamaConfig(vocab_size=128, hidden_size=16, intermediate_size=32, num_hidden_layers=32,
+    cfg = LlamaConfig(vocab_size=128, hidden_size=32, intermediate_size=32, num_hidden_layers=32,
                       num_attention_heads=32, num_key_value_heads=8, head_dim=128,
                       max_position_embeddings=32, attn_implementation="sdpa")
     model = LlamaForCausalLM(cfg).to(dtype=torch.float16).eval()
