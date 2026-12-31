@@ -109,7 +109,7 @@ function also stayed token-identical at all four corners.
 An additional inspection of the eight fish execution pairs found
 “glub” in 0 SS, 5 LS, 4 SL and 6 LL responses. Fourteen of the 15
 utterances with “glub” contained a function. These 32 matched outputs
-are descriptive. The [separate trace](bubbles/PLAN.md) tests their
+are descriptive. The [separate trace](bubbles/RESULT.md) tests their
 relation to the specific word “bubbles”.
 
 ### Integrity

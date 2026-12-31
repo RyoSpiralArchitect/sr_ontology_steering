@@ -27,6 +27,7 @@ python3 -SB "$P/geometry.py" --out "$T/geometry"
 python3 -SB "$P/coupling.py" --out "$T/coupling"
 python3 -SB "$P/axes.py" --out "$T/axes"
 python3 -SB "$P/distributions.py" --out "$T/distributions"
+python3 -SB "$P/pair_readout.py" --out "$T/pair_readout"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -92,6 +93,10 @@ diff -r "$T" "$C/tables"
   both recipients. The runner retained these scalars and a first-logit
   digest. It did not save full distributions for independent KL
   recomputation.
+- [Paired readout](PAIR_READOUT.md) was defined after the first two
+  evaluation layouts. It recomputes sixteen comparisons, excluding a
+  complete family for each, and uses the preserved dot products for
+  sixteen additional evaluation pairs. No decoder or weights are used.
 
 ## C2 precision discrepancy
 
