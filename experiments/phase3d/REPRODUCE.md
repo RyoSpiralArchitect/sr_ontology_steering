@@ -36,6 +36,7 @@ python3 -ISB "$p/literal.py" --tables "$out" --edited
 python3 -ISB "$p/dissociation.py" --out "$out"
 python3 -ISB "$p/compact/results.py" --out "$out" --logs --complete
 python3 -ISB "$p/unchanged.py" --out "$out" --through d4b
+python3 -ISB "$p/tank.py" --out "$out" --through d4a
 ```
 
 The first command after the tests ranks D1. The next compares the
@@ -80,6 +81,10 @@ and first-step preferences. Set `--through` to the last full stage
 audit of the discovery layout, use `--through pilot --pilot <file>`
 with only the first 19 D3 lines, including their original newlines,
 and a separate output directory containing the rule tables.
+
+The [surface error analysis](TANK.md) uses the raw partner responses
+through D4a. Stop it at `d2x` or `d3` if needed. No corrected score is
+awarded for moving an error. Reversal of IDs requires distinct outputs.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
