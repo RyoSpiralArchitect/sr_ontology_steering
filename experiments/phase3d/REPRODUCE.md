@@ -24,14 +24,19 @@ p=experiments/phase3d
 out="$(mktemp -d)"
 python3 -ISB -m unittest discover -s "$p" -p 'test_*.py'
 python3 -ISB "$p/measure.py" --out "$out" --logs
+python3 -ISB "$p/reporting.py" --out "$out"
 python3 -ISB "$p/results.py" --out "$out" --logs
+python3 -ISB "$p/crossover.py" --out "$out" --logs
 python3 -ISB "$p/results.py" --out "$out" --logs --edited
 python3 -ISB "$p/resolution.py" --out "$out" d1 d2 d3
 python3 -ISB "$p/literal.py" --tables "$out" --edited
 ```
 
-The first command after the tests ranks D1. The next recomputes D1
-and audits D2 including the exact prompts seen in C2. The edited
+The first command after the tests ranks D1. The next compares the
+requested letters against actual replies across C2 and D1. The
+results command recomputes D1 and audits D2 including the exact
+prompts seen in C2. The crossover
+command audits the separate [D2x](CROSSOVER.md) follow-up. The edited
 pass also audits D3, rechecks the paired masks, hashes, first-step
 distributions, terminations, baseline comparisons and projection
 norms, and recomputes the C2 role tensor from sixteen FP32 differences.
@@ -92,6 +97,18 @@ nice -n 12 "$PY" -Bu phase3d_measure.py --model "$MODEL" --origin "$C2/meta.json
 "$PY" -B "$p/token_check.py" "$MODEL" "$R/d2" > "$R/d2.tokens"
 "$PY" -ISB "$p/results.py" --raw "$R" --c2 "$C2" --out "$T"
 ```
+
+For the optional, separately frozen unedited comparison after D2 and
+before D3, run
+
+```sh
+nice -n 12 "$PY" -Bu phase3d_crossover.py --model "$MODEL" --origin "$C2/meta.json" \
+    --raw "$R" --selection "$T/selection.json" --out "$R/d2x"
+"$PY" -B "$p/token_check.py" "$MODEL" "$R/d2x" > "$R/d2x.tokens"
+"$PY" -ISB "$p/crossover.py" --raw "$R" --c2 "$C2" --out "$T"
+```
+
+Its results never enter the three primary decisions.
 
 Stop before D3 if `decision.json` has `proceed: false`. A local
 diagnostic does not grant a global interpretation. The D3 runner
