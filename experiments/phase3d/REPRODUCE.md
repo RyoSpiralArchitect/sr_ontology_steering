@@ -33,6 +33,8 @@ python3 -ISB "$p/rule.py" --out "$out" --edited
 python3 -ISB "$p/order.py" --out "$out" --edited
 python3 -ISB "$p/resolution.py" --out "$out" d1 d2 d3
 python3 -ISB "$p/literal.py" --tables "$out" --edited
+python3 -ISB "$p/dissociation.py" --out "$out"
+python3 -ISB "$p/compact/results.py" --out "$out" --logs --complete
 ```
 
 The first command after the tests ranks D1. The next compares the
@@ -43,9 +45,9 @@ command audits the separate [D2x](CROSSOVER.md) follow-up. The edited
 pass also audits D3, rechecks the paired masks, hashes, first-step
 distributions, terminations, baseline comparisons and projection
 norms, and recomputes the C2 role tensor from sixteen FP32 differences.
-It reads a fixed-shape, non-pickle NumPy file. The last two commands
-separate the implied and directly generated answers and independently
-check the primary and secondary outcomes against the literal text.
+It reads a fixed-shape, non-pickle NumPy file. The resolution and
+literal checks separate the implied and directly generated answers
+and recompute outcomes against the literal text.
 The raw files alone cannot regenerate a full first-logit vector.
 Compare the stored digests, top tokens, named probabilities and IDs.
 Nothing executes code returned by a model.
@@ -55,6 +57,19 @@ The [paired readout](READOUT.md) repeats the C2 test for the
 conditional contributions of each depth window.
 The [bounds](RULE.md) and [ordering diagnostics](ORDER.md) were
 motivated by D2x after inspection. Both require the crossover tables.
+The [within-recipient comparison](DISSOCIATION.md) checks the hash
+of the **first 19 archived D3 batches** before separating them from
+the other 589. This protects the identity of the discovery case.
+On a new run the hash can differ. Keep that run separate and call
+`dissociation.evaluate` on its new pairs without substituting a new
+hash for the discovery record.
+
+The [D4 analysis](compact/PLAN.md) requires the D2x, D3 and rule
+tables. With D4a only, omit `--complete`. The resulting `supplement`
+table reuses D3 for the unchanged questions. The `compact` table
+requires both D4a and D4b. It uses only D4 for edited replies. Its
+`comparison.csv` includes a separate cross-panel comparison with
+from8. Read each table's own concurrent baselines and denominators.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
@@ -145,3 +160,31 @@ inference commands do not overwrite existing response directories.
 After an interruption the original metadata and all complete lines
 can be validated and reused with `--resume`. Preserve the first failure.
 Do not retry to change a generated answer.
+
+## Separate D4 follow-up
+
+The matched-format run requires the exact D1 question choices in
+this study, D2 permission to proceed, a complete D2x and a complete
+D3. It was designed after observing D2x and **one** D3 layout.
+It cannot change the D3 decision. Run sequentially. There is no
+behavioral selection between the two panels.
+
+```sh
+set -e
+"$PY" -B "$p/compact/smoke.py"
+for stage in d4a d4b
+do
+    nice -n 12 "$PY" -Bu phase3d_compact.py --stage "$stage" \
+        --model "$MODEL" --c2 "$C2" --raw "$R" \
+        --selection "$T/selection.json" --decision "$T/decision.json" \
+        --out "$R/$stage"
+    "$PY" -B "$p/token_check.py" "$MODEL" "$R/$stage" > "$R/$stage.tokens"
+done
+"$PY" -ISB "$p/compact/results.py" --raw "$R" --c2 "$C2" --out "$T" --complete
+```
+
+In D4a one batch has two inputs and 24 replies, in D4b two inputs
+and ten replies. Each stage has its own schedule hash. Use
+`--design-only` on the runner to verify the prompt pairs against
+the original inputs before loading weights. The test on synthetic
+tensors checks the locations and values of the pins separately.
