@@ -30,6 +30,8 @@ python3 -SB "$P/distributions.py" --out "$T/distributions"
 python3 -SB "$P/pair_readout.py" --out "$T/pair_readout"
 python3 -SB "$P/response_audit.py" --out "$T/response_audit"
 python3 -SB "$P/reach.py" --out "$T/reach"
+python3 -SB "$P/projection_caps.py" "$C/raw/c2/meta.json" experiments/separator/weights.sha256 "$C/checks/c2-cap.json"
+python3 -SB "$P/cap_effects.py" --out "$T/cap_effects"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -115,6 +117,12 @@ diff -r "$T" "$C/tables"
   the inputs to each layout comparison. `prediction1`, `prediction2`
   and `prediction3` are evaluated as predictions only on the four rows
   marked `predicted` in `reach/comparisons.csv`.
+- [A second envelope](CAPS.md) uses the norms of the existing frozen
+  weights and additional arithmetic assumptions. It was added after
+  the twelve-layout comparison. Keep the weaker bounds and tests above.
+  Without weights, replay can check the receipt and recalculate its
+  implications. With the original weights the following commands
+  regenerate all 64 scalar matrix bounds without running a forward pass.
 
 ## C2 precision discrepancy
 
@@ -162,6 +170,9 @@ python3 -B "$P/check_vectors.py" "$C/raw/c2"
 mkdir -p "$T/checks"
 python3 -B "$P/precision.py" "$C/raw/c2" --capture "$T/checks/c2-norms.json"
 cmp "$T/checks/c2-norms.json" "$C/checks/c2-norms.json"
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -B "$P/projection_caps.py" \
+  "$C/raw/c2/meta.json" experiments/separator/weights.sha256 "$T/checks/c2-cap.json" --capture "$MODEL8"
+cmp "$T/checks/c2-cap.json" "$C/checks/c2-cap.json"
 python3 -B "$P/smoke.py"
 python3 -B "$P/smoke_binding.py"
 python3 -B phase3c_boundary.py --model "$MODEL8" --design-only
