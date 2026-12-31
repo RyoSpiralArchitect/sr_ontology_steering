@@ -35,6 +35,7 @@ python3 -ISB "$p/resolution.py" --out "$out" d1 d2 d3
 python3 -ISB "$p/literal.py" --tables "$out" --edited
 python3 -ISB "$p/dissociation.py" --out "$out"
 python3 -ISB "$p/compact/results.py" --out "$out" --logs --complete
+python3 -ISB "$p/unchanged.py" --out "$out" --through d4b
 ```
 
 The first command after the tests ranks D1. The next compares the
@@ -70,6 +71,15 @@ table reuses D3 for the unchanged questions. The `compact` table
 requires both D4a and D4b. It uses only D4 for edited replies. Its
 `comparison.csv` includes a separate cross-panel comparison with
 from8. Read each table's own concurrent baselines and denominators.
+
+The [literal preservation audit](UNCHANGED.md) independently groups
+the role and control answers using the prompt text. It checks every
+direction and reciprocal score, and compares exact generated tokens
+and first-step preferences. Set `--through` to the last full stage
+(`d2x`, `d3`, `d4a` or `d4b`) available in the tables. For a separate
+audit of the discovery layout, use `--through pilot --pilot <file>`
+with only the first 19 D3 lines, including their original newlines,
+and a separate output directory containing the rule tables.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
