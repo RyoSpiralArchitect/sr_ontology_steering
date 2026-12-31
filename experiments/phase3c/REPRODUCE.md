@@ -29,6 +29,7 @@ python3 -SB "$P/axes.py" --out "$T/axes"
 python3 -SB "$P/distributions.py" --out "$T/distributions"
 python3 -SB "$P/pair_readout.py" --out "$T/pair_readout"
 python3 -SB "$P/response_audit.py" --out "$T/response_audit"
+python3 -SB "$P/reach.py" --out "$T/reach"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -105,6 +106,15 @@ diff -r "$T" "$C/tables"
   answer stays fixed. A single valid contradiction rules out the
   layout even under this generous bound. A response naming the
   intended entity via a tag earns no credit in the original test.
+- [Reach](REACH.md) was defined after the first twelve layouts, before
+  reading outcomes from the remaining four. At the progress check
+  just after that commit, 217 of 272 batches had already been written.
+  Treat these as predictions before inspection within one run. The
+  [derivation](BOUNDS.md) and checks in `test_reach.py` separate the
+  projection bounds from the behavior. `reach/bounds.csv` contains
+  the inputs to each layout comparison. `prediction1`, `prediction2`
+  and `prediction3` are evaluated as predictions only on the four rows
+  marked `predicted` in `reach/comparisons.csv`.
 
 ## C2 precision discrepancy
 
