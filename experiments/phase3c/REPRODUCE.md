@@ -33,6 +33,7 @@ python3 -SB "$P/reach.py" --out "$T/reach"
 python3 -SB "$P/projection_caps.py" "$C/raw/c2/meta.json" experiments/separator/weights.sha256 "$C/checks/c2-cap.json"
 python3 -SB "$P/cap_effects.py" --out "$T/cap_effects"
 python3 -SB "$P/referents.py" --out "$T/referents"
+python3 -SB "$P/interactions.py" --out "$T/interactions"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -130,6 +131,15 @@ diff -r "$T" "$C/tables"
   questions within each option order. Recompute the signed separation
   in `contrasts.csv` and compare the pooled change in `separation.csv`
   with the two fixed-fact shifts from the original scorer.
+- The post-run [factorial comparison](interactions.py) subtracts
+  the changes under D on the selector alone and suffix alone from
+  the joint change. It also compares the full D shift with the
+  largest of the five frozen controls separately for each source
+  and option order, then at the level of layout averages. See
+  `interactions/cells.csv` for the four values and their mean.
+  The maximum of the means can differ from the mean of the maxima.
+  The reciprocal donor-swap interaction must cancel when averaging
+  the dynamic margins over both sources, by [symmetry](CAUSAL.md).
 - [A second envelope](CAPS.md) uses the norms of the existing frozen
   weights and additional arithmetic assumptions. It was added after
   the twelve-layout comparison. Keep the weaker bounds and tests above.

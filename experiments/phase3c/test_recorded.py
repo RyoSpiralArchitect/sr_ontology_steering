@@ -10,7 +10,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from experiments.phase3b import execution
-from experiments.phase3c import audit as v, binding_audit, loop_check, precision
+from experiments.phase3c import audit as v, binding_audit, interactions, loop_check, precision
 from experiments.phase3c.bubbles import cases, message
 
 RAW = v.TARGET/"phase3c/raw"
@@ -59,6 +59,33 @@ class TestRecorded(unittest.TestCase):
     @unittest.skipUnless((RAW/"c2/rows.jsonl").exists(), "local C2 bundle only")
     def test_c2_review(self):
         self.compare_codes("c2", 480)
+
+    def test_signed_interaction(self):
+        x = {name: {"margin": 0} for name in interactions.b.ARMS}
+        x["role_selector"]["margin"] = 2
+        x["role_tail"]["margin"] = 3
+        x["role"]["margin"] = 5
+        x["random3"]["margin"] = 6
+        c = interactions.contrast(x, "margin")
+        self.assertEqual((c["interaction"], c["above_control"]), (0, -1))
+        x["role"]["margin"] += 4
+        self.assertEqual(interactions.contrast(x, "margin")["interaction"], 4)
+
+    @unittest.skipUnless((RAW/"c2/rows.jsonl").exists() and
+                         (RAW.parent/"checks/c2-norms.json").exists(), "archived C2 only")
+    def test_post_run_margins(self):
+        tables, _ = interactions.build(v.TARGET)
+        index = {(x["family"], x["probe"], x["unit"]): x for x in tables["counts"]}
+        for probe, n in (("self", 60), ("part", 64), ("action", 64), ("other", 38)):
+            self.assertEqual(index["all", probe, "source_order"]["beats_controls"], n)
+        for probe in ("self", "part", "action"):
+            self.assertEqual(index["all", probe, "source_order"]["positive_shift"], 64)
+            self.assertGreater(index["PQ", probe, "layout"]["min_interaction"], 1.4)
+            xy = index["XY", probe, "layout"]
+            self.assertLess(xy["max_interaction"], 0.5)
+            self.assertGreater(xy["min_interaction"], -0.5)
+        for probe in ("fact0", "fact1"):
+            self.assertLess(index["PQ", probe, "layout"]["max_interaction"], 0)
 
     @unittest.skipUnless((RAW/"c2/rows.jsonl").exists() and
                          (RAW.parent/"checks/c2-norms.json").exists(), "archived C2 only")
