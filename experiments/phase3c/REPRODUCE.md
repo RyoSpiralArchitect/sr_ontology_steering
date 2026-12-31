@@ -28,6 +28,7 @@ python3 -SB "$P/coupling.py" --out "$T/coupling"
 python3 -SB "$P/axes.py" --out "$T/axes"
 python3 -SB "$P/distributions.py" --out "$T/distributions"
 python3 -SB "$P/pair_readout.py" --out "$T/pair_readout"
+python3 -SB "$P/response_audit.py" --out "$T/response_audit"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -97,6 +98,13 @@ diff -r "$T" "$C/tables"
   evaluation layouts. It recomputes sixteen comparisons, excluding a
   complete family for each, and uses the preserved dot products for
   sixteen additional evaluation pairs. No decoder or weights are used.
+- [Response audit](response_audit.py) was added after the first four
+  evaluation layouts. Count answering H twice, J twice, consistent
+  but wrong choices, and invalid answers separately. The ceiling
+  grants every unscored response a hypothetical repair. Each valid
+  answer stays fixed. A single valid contradiction rules out the
+  layout even under this generous bound. A response naming the
+  intended entity via a tag earns no credit in the original test.
 
 ## C2 precision discrepancy
 
