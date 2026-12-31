@@ -28,6 +28,7 @@ python3 -ISB "$p/reporting.py" --out "$out"
 python3 -ISB "$p/results.py" --out "$out" --logs
 python3 -ISB "$p/crossover.py" --out "$out" --logs
 python3 -ISB "$p/results.py" --out "$out" --logs --edited
+python3 -ISB "$p/readout.py" --out "$out"
 python3 -ISB "$p/resolution.py" --out "$out" d1 d2 d3
 python3 -ISB "$p/literal.py" --tables "$out" --edited
 ```
@@ -46,6 +47,10 @@ check the primary and secondary outcomes against the literal text.
 The raw files alone cannot regenerate a full first-logit vector.
 Compare the stored digests, top tokens, named probabilities and IDs.
 Nothing executes code returned by a model.
+
+The [paired readout](READOUT.md) repeats the C2 test for the
+16 familiar and 16 crossed layouts and measures isolated and
+conditional contributions of each depth window.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
@@ -120,6 +125,7 @@ nice -n 12 "$PY" -Bu phase3d_probe.py --model "$MODEL" --c2 "$C2" --raw "$R" \
     --selection "$T/selection.json" --decision "$T/decision.json" --out "$R/d3"
 "$PY" -B "$p/token_check.py" "$MODEL" "$R/d3" > "$R/d3.tokens"
 "$PY" -ISB "$p/results.py" --raw "$R" --c2 "$C2" --out "$T" --edited
+"$PY" -ISB "$p/readout.py" --raw "$R" --c2 "$C2" --out "$T"
 "$PY" -ISB "$p/resolution.py" --raw "$R" --c2 "$C2" --out "$T" d1 d2 d3
 "$PY" -ISB "$p/literal.py" --raw "$R" --tables "$T" --edited
 ```
