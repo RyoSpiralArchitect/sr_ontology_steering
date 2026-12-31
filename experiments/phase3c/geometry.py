@@ -8,7 +8,7 @@ import statistics
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from experiments.phase3c import binding as b, audit as v, binding_audit as proof
+from experiments.phase3c import binding as b, audit as v, binding_audit as proof, precision
 
 FACTORS = ("role", "tag", "mention", "interaction")
 
@@ -61,11 +61,11 @@ def collapse(rows):
                    cosine=total["dot"]/denom if denom else None)
 
 
-def heldout(records, info):
+def heldout(records, info, replica=None):
     groups = collections.defaultdict(list)
     for r in records:
         spec = r["spec"]
-        source, _ = proof.geometry(r, info["vectors"]["role"]["site_norm"])
+        source, _ = proof.geometry(r, info["vectors"]["role"]["site_norm"], replica)
         for x in source:
             for i, p in ((x["layer"], x["projection"]), ("all", "both")):
                 for span in (x["span"], "both"):
@@ -96,7 +96,7 @@ def build(dataset):
     del views
     records = v.load(dataset/"rows.jsonl")
     proof.designs(info, records)
-    test = list(heldout(records, info))
+    test = list(heldout(records, info, precision.read(dataset, info)))
     assert len(train) == 5*65*3 and len(test) == 16*65*3
     summary = {}
     for span in ("selector", "tail", "both"):

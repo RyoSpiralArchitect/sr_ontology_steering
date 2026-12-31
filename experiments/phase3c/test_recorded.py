@@ -1,6 +1,8 @@
 """Data-specific checks for the local P3C evidence archive."""
 from collections import Counter
 import csv
+import json
+import math
 from pathlib import Path
 import sys
 import unittest
@@ -8,7 +10,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from experiments.phase3b import execution
-from experiments.phase3c import audit as v, loop_check
+from experiments.phase3c import audit as v, binding_audit, loop_check, precision
 from experiments.phase3c.bubbles import cases, message
 
 RAW = v.TARGET/"phase3c/raw"
@@ -57,6 +59,32 @@ class TestRecorded(unittest.TestCase):
     @unittest.skipUnless((RAW/"c2/rows.jsonl").exists(), "local C2 bundle only")
     def test_c2_review(self):
         self.compare_codes("c2", 480)
+
+    @unittest.skipUnless((RAW/"c2/rows.jsonl").exists() and
+                         (RAW.parent/"checks/c2-norms.json").exists(), "archived C2 only")
+    def test_c2_norm_precision(self):
+        data = RAW/"c2"
+        with (data/"rows.jsonl").open() as stream:
+            row = json.loads(next(stream))
+        info = v.read(data/"fit.json")
+        norms = info["vectors"]["role"]["site_norm"]
+        replay = precision.read(data, info)
+        checks = list(precision.comparison(row, norms, replay))
+        self.assertEqual(len(checks), 128)
+        self.assertTrue(all(x["exact_fp32"] for x in checks))
+        self.assertEqual([(x["layer"], x["projection"], x["span"]) for x in checks
+                          if not x["original_check"]], [(4, "v", "tail")])
+        with self.assertRaises(AssertionError):
+            binding_audit.geometry(row, norms)
+        binding_audit.geometry(row, norms, replay)
+        # A perturbation inside the original tolerance still fails the exact check.
+        j = next(i for i, pair in enumerate(replay) if pair[0]["fp32"] > 0)
+        original = replay[j][0]["fp32"]
+        replay[j][0]["fp32"] = original * (1 + 1e-7)
+        self.assertNotEqual(original, replay[j][0]["fp32"])
+        self.assertTrue(math.isclose(norms[j][0], replay[j][0]["fp32"], rel_tol=5e-6))
+        with self.assertRaises(AssertionError):
+            binding_audit.geometry(row, norms, replay)
 
     @unittest.skipUnless((RAW/"c3/payload.jsonl").exists(), "local C3 only")
     def test_story_grid_observed_regularities(self):

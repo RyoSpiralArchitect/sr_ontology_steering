@@ -8,7 +8,7 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from experiments.phase3c import binding as b, audit as v
+from experiments.phase3c import binding as b, audit as v, precision
 
 DIMS = [16, 64, 30, 1024]
 
@@ -96,7 +96,7 @@ def check_fit(info):
                             entry["norm"], rel_tol=1e-10) and entry["norm"] > 0
 
 
-def geometry(record, reference):
+def geometry(record, reference, replica=None):
     spec, audit = record["spec"], record["audit"]
     stats, actual = audit["natural"], audit["applied"]
     assert len(stats) == 64 and set(actual) == set(b.ARMS[1:])
@@ -116,7 +116,13 @@ def geometry(record, reference):
         for part, (change, direction, dot) in enumerate(parts):
             expected = reference[j][:1] if part == 0 else reference[j][1:]
             assert 0 <= change < math.inf and math.isfinite(dot)
-            assert math.isclose(direction, math.hypot(*expected), rel_tol=5e-6, abs_tol=1e-8)
+            if replica is None:
+                # Original cross-precision check. The archived run fails at block 4 V.
+                assert math.isclose(direction, math.hypot(*expected), rel_tol=5e-6, abs_tol=1e-8)
+            else:
+                # Independently recomputed from the fit without any evaluation rows.
+                # precision.py also records every result of the original comparison.
+                assert direction == replica[j][part]["fp32"]
             assert abs(dot) <= change*direction*(1+1e-5)+1e-8
             out.append(dict(layout=spec["layout"], key=spec["key"], layer=j//2,
                             projection="kv"[j % 2], span=("selector", "tail")[part],
@@ -144,6 +150,7 @@ def validate(dataset, target, records):
     info = v.read(dataset/"fit.json")
     check_fit(info)
     test = designs(info, records)
+    replica = precision.read(dataset, info)
     for _ in blocks(dataset/"deltas.npy", info):
         pass
     checks, reliable, alignment, doses, fingerprints = [], {}, [], [], {}
@@ -151,7 +158,7 @@ def validate(dataset, target, records):
         check = v.check_record(record, spec, b.LABELS[spec["kind"]])
         checks.extend(check)
         reliable[spec["key"]] = all(r["match"] for r in check)
-        stats, applied = geometry(record, info["vectors"]["role"]["site_norm"])
+        stats, applied = geometry(record, info["vectors"]["role"]["site_norm"], replica)
         doses.extend(applied)
         fingerprints.setdefault(spec["layout"], set()).add(record["audit"]["natural_sha"])
         for cut in ("selector", "tail", "both"):

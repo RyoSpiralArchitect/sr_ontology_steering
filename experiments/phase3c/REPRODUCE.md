@@ -21,6 +21,7 @@ T="$C/recomputed"
 python3 -SB -m unittest discover -s "$P" -p 'test_*.py'
 python3 -SB "$P/boundary_results.py" --out "$T/c1"
 python3 -SB "$P/binding_audit.py" "$C/raw/c2"
+python3 -SB "$P/precision.py" "$C/raw/c2" --out "$T/precision"
 python3 -SB "$P/binding_results.py" --out "$T/c2"
 python3 -SB "$P/geometry.py" --out "$T/geometry"
 python3 -SB "$P/coupling.py" --out "$T/coupling"
@@ -85,6 +86,31 @@ diff -r "$T" "$C/tables"
   For the C3 head scan, noun interventions and payload, see
   [the dedicated verification guide](bubbles/REPRODUCE.md).
 
+## C2 precision discrepancy
+
+The original verifier at `06c4ff3` fails on the first batch. Block 4 V
+has a 29-position suffix norm of 0.04830426350235939 in FP32, whereas
+combining the site norms in FP64 yields 0.048304532809565905. Relative
+error 5.5752e-6 exceeds the original 5e-6 tolerance. The discrepancy was
+found in an inspection of the first 17 batches. The archive includes
+the original verifier and geometry script in `receipts/frozen/`. Replay
+must reproduce the failure. The table `precision/norms.csv` retains
+the original flag for every comparison, including the repeated failures
+of the same fitted norm.
+
+The supplemental audit forms the ordered mean of the 16 question-free
+differences again, without reading test responses. It checks the vector
+digest and computes **both** precisions over each full span on the
+original CPU runtime. The resulting `checks/c2-norms.json` binds the
+input, script, direction, thread count and torch version. With that file
+present, require exact agreement with every recorded FP32 direction
+norm. Independently compare every recomputed FP64 norm against the
+site-based result at 1e-10 relative or 1e-12 absolute tolerance. With no
+receipt the verifier applies the original test. No changes were made to
+the runner, responses, fit, scoring rules or decision. This check covers
+the fitted direction. It does not reconstruct the unarchived evaluation
+activations.
+
 ## With the local tokenizer or runtime
 
 Use the model directory whose four weight files match the furnace8
@@ -103,6 +129,9 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 -B "$P/check_encoding.py" "$C/raw/c1" "$MODEL8"
 python3 -B "$P/check_encoding.py" "$C/raw/c2" "$MODEL8"
 python3 -B "$P/check_vectors.py" "$C/raw/c2"
+mkdir -p "$T/checks"
+python3 -B "$P/precision.py" "$C/raw/c2" --capture "$T/checks/c2-norms.json"
+cmp "$T/checks/c2-norms.json" "$C/checks/c2-norms.json"
 python3 -B "$P/smoke.py"
 python3 -B "$P/smoke_binding.py"
 python3 -B phase3c_boundary.py --model "$MODEL8" --design-only
@@ -120,8 +149,10 @@ line. Do not mix output from another model, revision or decoding shape.
 
 ```sh
 DEST=target/phase3c/repeat
-nice -n 12 python3 -Bu phase3c_boundary.py --model "$MODEL8" --out "$DEST/c1"
-nice -n 12 python3 -Bu phase3c_binding.py --model "$MODEL8" --out "$DEST/c2"
+mkdir -p "$DEST/raw" "$DEST/checks"
+nice -n 12 python3 -Bu phase3c_boundary.py --model "$MODEL8" --out "$DEST/raw/c1"
+nice -n 12 python3 -Bu phase3c_binding.py --model "$MODEL8" --out "$DEST/raw/c2"
+python3 -B "$P/precision.py" "$DEST/raw/c2" --capture "$DEST/checks/c2-norms.json"
 ```
 
 The optional `--resume` flag is for an interrupted run with an exact
