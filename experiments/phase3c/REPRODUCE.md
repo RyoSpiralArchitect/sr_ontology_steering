@@ -32,6 +32,7 @@ python3 -SB "$P/response_audit.py" --out "$T/response_audit"
 python3 -SB "$P/reach.py" --out "$T/reach"
 python3 -SB "$P/projection_caps.py" "$C/raw/c2/meta.json" experiments/separator/weights.sha256 "$C/checks/c2-cap.json"
 python3 -SB "$P/cap_effects.py" --out "$T/cap_effects"
+python3 -SB "$P/referents.py" --out "$T/referents"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -117,6 +118,14 @@ diff -r "$T" "$C/tables"
   the inputs to each layout comparison. `prediction1`, `prediction2`
   and `prediction3` are evaluated as predictions only on the four rows
   marked `predicted` in `reach/comparisons.csv`.
+- The post-run name check in [referents.py](referents.py) parses the
+  description, the selected and queried names, the two options and
+  the answer directly from the records. It compares all 960 order
+  pairs to the primary scorer. For each of 480 source and arm cases
+  the two names can be correct, permuted, both mapped to the original
+  source or both to the intended destination. Any unresolved name
+  makes the case unresolved. The destination is the opposite of the
+  original role even for control arms. These are separate questions.
 - [A second envelope](CAPS.md) uses the norms of the existing frozen
   weights and additional arithmetic assumptions. It was added after
   the twelve-layout comparison. Keep the weaker bounds and tests above.
