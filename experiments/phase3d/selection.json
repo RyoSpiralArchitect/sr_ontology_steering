@@ -1,0 +1,62 @@
+{
+  "chosen": {
+    "K": "partner.free",
+    "N": "legacy.name",
+    "F": "legacy.word"
+  },
+  "d1": {
+    "meta.json": "e9cc77d29bb72bfd3ad3f66ca7011e9f0d9515fc4419ad069f8177416c3f5ae7",
+    "batches.jsonl": "464d3429ce68b2057da8755e5e76601381614a25fb91cb7820634d8ffe7440f8"
+  },
+  "ranking_sha": "b9a9ca94b01e9606e1efff86559b42e3a6bb5796ae65c2cd45140c2b82f135fd",
+  "winners": [
+    {
+      "route": "K",
+      "method": "partner.free",
+      "complete": 8,
+      "called": 5,
+      "labeled": 3,
+      "native": 4,
+      "shared": 4,
+      "weaker": 3,
+      "first": 28,
+      "second": 25,
+      "total": 53,
+      "second_wrong": 0,
+      "second_split": 2,
+      "second_invalid": 5
+    },
+    {
+      "route": "N",
+      "method": "legacy.name",
+      "complete": 16,
+      "called": 8,
+      "labeled": 8,
+      "native": 8,
+      "shared": 8,
+      "weaker": 8,
+      "first": 32,
+      "second": 32,
+      "total": 64,
+      "second_wrong": 0,
+      "second_split": 0,
+      "second_invalid": 0
+    },
+    {
+      "route": "F",
+      "method": "legacy.word",
+      "complete": 16,
+      "called": 8,
+      "labeled": 8,
+      "native": 8,
+      "shared": 8,
+      "weaker": 8,
+      "first": 32,
+      "second": 32,
+      "total": 64,
+      "second_wrong": 0,
+      "second_split": 0,
+      "second_invalid": 0
+    }
+  ]
+}
