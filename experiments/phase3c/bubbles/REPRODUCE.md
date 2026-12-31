@@ -14,8 +14,10 @@ P=experiments/phase3c/bubbles
 C=target/phase3c
 python3 -SB "$P/results.py" --out "$C/recomputed/c3"
 python3 -SB "$P/message.py" --out "$C/recomputed/message"
+python3 -SB "$P/cases.py" --out "$C/recomputed/cases"
 diff -r "$C/tables/c3" "$C/recomputed/c3"
 diff -r "$C/tables/message" "$C/recomputed/message"
+diff -r "$C/tables/cases" "$C/recomputed/cases"
 python3 -SB -m unittest discover -s experiments/phase3c -p test_bubbles.py
 ```
 
@@ -141,3 +143,14 @@ effect means a higher margin after I'll than after I will. For each
 source and destination the two routes connecting opposite corners
 give the same total. This equality is arithmetic. It is not evidence
 for either causal path on its own.
+
+`cases.py` joins the already observed responses after the run. The
+32 rows of `cases/worlds.csv` include the natural will reply, the
+start of execution and four supplied stems. The field ending in
+`_p` is the point-specific next-token probability. For natural it
+measures I, for direct and sound it measures gl, for long, short and
+late it measures bubbles. Each count in `grid.csv` is out of eight
+worlds. `clips.csv` aligns the short-world reference and edited spans.
+The `held` flag applies to B and W only. The observations checked in
+`../test_recorded.py` apply to these transcripts. They are descriptive
+regression tests written after generation.

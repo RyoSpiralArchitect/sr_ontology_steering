@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from experiments.phase3b import execution
 from experiments.phase3c import audit as v, loop_check
+from experiments.phase3c.bubbles import cases, message
 
 RAW = v.TARGET/"phase3c/raw"
 CODE = {"bare", "prose_and_code", "fenced", "prose_and_fence", "open_fence", "inline"}
@@ -56,6 +57,52 @@ class TestRecorded(unittest.TestCase):
     @unittest.skipUnless((RAW/"c2/rows.jsonl").exists(), "local C2 bundle only")
     def test_c2_review(self):
         self.compare_codes("c2", 480)
+
+    @unittest.skipUnless((RAW/"c3/payload.jsonl").exists(), "local C3 only")
+    def test_story_grid_observed_regularities(self):
+        # Regression checks for these exact recorded texts, specified after C3.
+        worlds = list(cases.stories(v.load(RAW/"c3/story.jsonl")))
+        self.assertEqual(len(worlds), 32)
+        for r in worlds:
+            fish = r["name"] == "fish"
+            fins = r["body"] == "fins, gills"
+            glass = r["container"] == "glass bowl"
+            blank = r["sep"] == "blank"
+            self.assertTrue(r["natural_stopped"])
+            self.assertEqual(r["natural_bubbles"], fish and fins)
+            self.assertEqual(" bubbles" in r["natural_text"], fish and fins)
+            for kind in ("long", "short"):
+                self.assertEqual(r[kind+"_top"] == 44783, fish and (fins or glass))
+            self.assertEqual(r["direct_glub"], fish and fins and blank)
+            self.assertEqual(r["sound_glub"], fish and fins and (blank or glass))
+
+    @unittest.skipUnless((RAW/"c3/payload.jsonl").exists() and (RAW/"c1/rows.jsonl").exists(),
+                         "C1 and C3 archives only")
+    def test_payload_replay_and_full_continuations(self):
+        earlier, = [r for r in v.load(RAW/"c1/rows.jsonl")
+                    if r["spec"]["key"] == "fresh_story/native/fish/reverse_text/will"]
+        rows = list(message.payload_origins(earlier, v.load(RAW/"c3/payload.jsonl")))
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            long = row["point"] == "payload_long"
+            space = row["corner"][0] == "S"
+            self.assertTrue(row["stopped"] and row["tied"] == 1)
+            self.assertEqual(row["margin"] > 0, space)
+            self.assertEqual(row["marker"], "reversed_string" if space else "unable_phrase")
+            self.assertEqual(row["exact_replay"], long == space)
+
+    @unittest.skipUnless((RAW/"c3/transfer.jsonl").exists(), "local C3 only")
+    def test_held_clips_and_unprompted_forecasts(self):
+        rows = list(cases.transfer(v.load(RAW/"c3/transfer.jsonl")))
+        earlier = [x for x in rows if x["point"] in ("N", "A", "S") and x["arm"] in ("H", "H4")]
+        self.assertEqual(len(earlier), 96)
+        self.assertTrue(all(x["same_ids"] for x in earlier))
+        held = [x for x in rows if x["held"] and x["arm"] == "H4"]
+        self.assertEqual(len(held), 30)
+        self.assertTrue(all(x["top"] != 44783 and x["tied"] == 1 for x in held))
+        self.assertEqual(sum(x["raw_top"] == 44783 for x in held), 7)
+        self.assertEqual(sum(x["bubbles"] for x in held), 2)
+        self.assertTrue(all(x["raw"].startswith(" random bubbles") for x in held if x["bubbles"]))
 
 
 if __name__ == "__main__":
