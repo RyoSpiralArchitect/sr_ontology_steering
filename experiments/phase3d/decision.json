@@ -1,0 +1,93 @@
+{
+  "selection_sha": "54de7894da37c8735d08356711809e4b58d19615b3b4a8c0b88aeb6c9cb06ffb",
+  "d2": {
+    "meta.json": "65d12efca28ef566690746bdccfb10396683febd264c726155bb8670b09b848d",
+    "batches.jsonl": "486a5c3456e66807d9e5971bce040e2803b5e46611f06f1eb65b68241bed24b5"
+  },
+  "proceed": true,
+  "eligible": [
+    "joint",
+    "kind",
+    "name"
+  ],
+  "endpoints": {
+    "joint": {
+      "complete": 15,
+      "groups": {
+        "XY": 10,
+        "PQ": 5,
+        "called": 10,
+        "labeled": 5,
+        "native": 5,
+        "shared": 10
+      },
+      "full_cells": [],
+      "spans": true,
+      "broad": false,
+      "diagnostic": true
+    },
+    "kind": {
+      "complete": 17,
+      "groups": {
+        "XY": 10,
+        "PQ": 7,
+        "called": 12,
+        "labeled": 5,
+        "native": 7,
+        "shared": 10
+      },
+      "full_cells": [],
+      "spans": true,
+      "broad": false,
+      "diagnostic": true
+    },
+    "name": {
+      "complete": 29,
+      "groups": {
+        "XY": 16,
+        "PQ": 13,
+        "called": 14,
+        "labeled": 15,
+        "native": 14,
+        "shared": 15
+      },
+      "full_cells": [
+        "XY/called",
+        "XY/labeled"
+      ],
+      "spans": true,
+      "broad": true,
+      "diagnostic": true
+    },
+    "list": {
+      "complete": 12,
+      "groups": {
+        "XY": 7,
+        "PQ": 5,
+        "called": 0,
+        "labeled": 12,
+        "native": 6,
+        "shared": 6
+      },
+      "full_cells": [],
+      "spans": true,
+      "broad": false,
+      "diagnostic": true
+    },
+    "strict": {
+      "complete": 3,
+      "groups": {
+        "XY": 2,
+        "PQ": 1,
+        "called": 0,
+        "labeled": 3,
+        "native": 0,
+        "shared": 3
+      },
+      "full_cells": [],
+      "spans": false,
+      "broad": false,
+      "diagnostic": false
+    }
+  }
+}
