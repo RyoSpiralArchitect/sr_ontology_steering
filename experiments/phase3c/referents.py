@@ -8,6 +8,7 @@ import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
+from statistics import mean
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -58,6 +59,7 @@ def classify(source, own, other):
 def reconstruct(records):
     groups = defaultdict(lambda: defaultdict(dict))
     originals = {}
+    templates = {}
     choices_raw = []
     for record in records:
         spec = record["spec"]
@@ -75,6 +77,8 @@ def reconstruct(records):
             assert originals.setdefault(by, (pairs, tag)) == (pairs, tag)
             values = groups[by][asked]
             first = choices["H"]
+            template = prompt.replace(f"what is {asked}?", "what is _?")
+            assert templates.setdefault((by[0], source, first), template) == template
             assert first not in values
             point = dict(layout=spec["layout"], source=source, arm=r["arm"], tag=tag, asked=asked,
                          original=mapping[asked], H=first, J=choices["J"], raw=r["output"],
@@ -113,13 +117,65 @@ def counts(cases):
                                               for r in g))
 
 
+def components(own, other):
+    """Target-minus-source margin, with the originally selected name first."""
+    return (own + other) / 2, (other - own) / 2
+
+
+def contrasts(choices):
+    # Pair two questions differing only at the queried name, before
+    # combining option orders. Never condition on the winning token.
+    indexed = defaultdict(dict)
+    for r in choices:
+        key = r["layout"], r["source"], r["arm"], r["H"]
+        own = r["tag"] == r["asked"]
+        assert own not in indexed[key] and own == (r["original"] == r["source"])
+        indexed[key][own] = r
+    for (layout, source, arm, h), group in indexed.items():
+        base = indexed[layout, source, "base", h]
+        assert set(base) == set(group) == {True, False}
+        x0, y0 = (base[k]["target_gap"] for k in (True, False))
+        x, y = (group[k]["target_gap"] for k in (True, False))
+        bias0, separation0 = components(x0, y0)
+        bias, separation = components(x, y)
+        yield dict(layout=layout, source=source, arm=arm, H=h, specified=group[True]["asked"],
+                   other=group[False]["asked"], own_before=x0, other_before=y0,
+                   own_after=x, other_after=y, bias_before=bias0, bias_after=bias,
+                   separation_before=separation0, separation_after=separation,
+                   bias_shift=bias-bias0, separation_shift=separation-separation0,
+                   all_four_valid=all(o["answer"] is not None
+                                      for g in (base, group) for o in g.values()))
+
+
+def summarize(rows):
+    by_arm = defaultdict(list)
+    for r in rows:
+        by_arm[r["arm"]].append(r)
+    for arm, group in by_arm.items():
+        shifts = [r["separation_shift"] for r in group]
+        complete = [r for r in group if r["all_four_valid"]]
+        by_side = defaultdict(list)
+        for r in group:
+            by_side[r["layout"], r["source"]].append(r)
+        assert all(len(s) == 2 for s in by_side.values())
+        yield dict(arm=arm, n=len(group), mean_bias=mean(x["bias_after"] for x in group),
+                   mean_separation=mean(x["separation_after"] for x in group),
+                   mean_shift=mean(shifts), min_shift=min(shifts), max_shift=max(shifts),
+                   lower=sum(s < 0 for s in shifts),
+                   negative=sum(r["separation_after"] < 0 for r in group),
+                   complete=len(complete), lower_complete=sum(r["separation_shift"] < 0 for r in complete),
+                   n_sides=len(by_side),
+                   lower_sides=sum(mean(x["separation_shift"] for x in s) < 0 for s in by_side.values()),
+                   negative_sides=sum(mean(x["separation_after"] for x in s) < 0 for s in by_side.values()))
+
+
 def build(target):
     raw = v.load(target/"phase3c/raw/c2/rows.jsonl")
     choices, rows = reconstruct(raw)
     table = list(counts(rows))
     assert (len(choices), len(rows), len(table)) == (1920, 480, 135)
-    main = br.build(target)[0]["sides"]
-    check = {(x["layout"], x["source"], x["arm"]): x for x in main}
+    main = br.build(target)[0]
+    check = {(x["layout"], x["source"], x["arm"]): x for x in main["sides"]}
     assert len(check) == len(rows)
     for r in rows:
         scored = check.pop((r["layout"], r["source"], r["arm"]))
@@ -127,7 +183,15 @@ def build(target):
         for name, output in (("specified", "on_specified"), ("other", "on_other")):
             assert r[output] == scored["fact"+str(r["tags"].index(r[name]))]
     assert not check
-    return dict(choices=choices, referents=rows, counts=table), dict(
+    orders = list(contrasts(choices))
+    separation = list(summarize(orders))
+    assert len(orders) == 960 and len(separation) == 15
+    for item in separation:
+        facts = [x["shift"] for x in main["shifts"] if x["arm"] == item["arm"]
+                 and x["probe"] in ("fact0", "fact1")]
+        assert len(facts) == 2 and mean(facts) == item["mean_shift"]
+    return dict(choices=choices, referents=rows, counts=table, contrasts=orders,
+                separation=separation), dict(
         after_run=True, order_pairs_checked=2*len(rows), source_cases=len(rows))
 
 

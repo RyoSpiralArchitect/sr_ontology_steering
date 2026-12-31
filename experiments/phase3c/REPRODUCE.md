@@ -126,6 +126,10 @@ diff -r "$T" "$C/tables"
   source or both to the intended destination. Any unresolved name
   makes the case unresolved. The destination is the opposite of the
   original role even for control arms. These are separate questions.
+  The companion [name contrast](NAMES.md) pairs the two named
+  questions within each option order. Recompute the signed separation
+  in `contrasts.csv` and compare the pooled change in `separation.csv`
+  with the two fixed-fact shifts from the original scorer.
 - [A second envelope](CAPS.md) uses the norms of the existing frozen
   weights and additional arithmetic assumptions. It was added after
   the twelve-layout comparison. Keep the weaker bounds and tests above.

@@ -42,6 +42,16 @@ class TestNames(unittest.TestCase):
             self.assertEqual(r.classify(a, "order_sensitive", b), "unresolved")
             self.assertEqual(r.classify(a, a, "invalid"), "unresolved")
 
+    def test_constant_preference_cancels(self):
+        x, y = -3.0, 5.0
+        preference, distinction = r.components(x, y)
+        self.assertEqual((preference, distinction), (1.0, 4.0))
+        # A common offset can make both gaps positive without inverting
+        # the ranking. Reversing the names changes the sign.
+        self.assertEqual(r.components(x + 9, y + 9), (10.0, 4.0))
+        self.assertEqual(r.components(y, x), (1.0, -4.0))
+        self.assertEqual(r.components(-y, -x), (-1.0, 4.0))
+
     @unittest.skipUnless((r.v.TARGET/"phase3c/raw/c2/rows.jsonl").exists(), "archived C2 only")
     def test_post_run_pattern(self):
         choices, cases = r.reconstruct(r.v.load(r.v.TARGET/"phase3c/raw/c2/rows.jsonl"))
@@ -62,3 +72,13 @@ class TestNames(unittest.TestCase):
             self.assertEqual(x["both_target"], 12 if x["arm"] == "double" else 0)
             self.assertEqual(x["correct_to_both_target"], 9 if x["arm"] == "double" else 0)
             self.assertEqual(x["both_source"], 0)
+        contrasts = list(r.contrasts(choices))
+        self.assertEqual(len(contrasts), 960)
+        self.assertTrue(all(x["separation_before"] > 0 for x in contrasts))
+        summary = {x["arm"]: x for x in r.summarize(contrasts)}
+        self.assertEqual(summary["role"]["lower"], 58)
+        self.assertTrue(all(x["negative"] == 0 for k, x in summary.items() if k != "double"))
+        strong = summary["double"]
+        self.assertEqual((strong["lower"], strong["negative"], strong["negative_sides"]), (64, 46, 25))
+        self.assertEqual((strong["complete"], strong["lower_complete"]), (53, 53))
+        self.assertEqual(strong["max_shift"], -0.3671875)
