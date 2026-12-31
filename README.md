@@ -16,6 +16,8 @@ The project follows these connected research questions.
   which responses agree across separate requests under the same world-state.
 - **Phase 3B · Free predictions and execution.** Can a role forecast what
   it will actually send when asked to solve the same task separately?
+- **Phase 3C · Causal interventions.** Where can we change a claim,
+  a word, or an assigned role while preserving the other facts?
 
 **[Separator replication on Llama 3.2 3B and Llama 3 8B Instruct](experiments/separator/RESULT.md).**
 Replacing a space with a blank line in the wall-clock prompt changed two
@@ -54,6 +56,20 @@ six separator changes in whether a function was actually returned.
 See the [plan](experiments/phase3b/PLAN.md),
 [masked coding log](experiments/phase3b/CODING.md) and
 [reproduction instructions](experiments/phase3b/REPRODUCE.md).
+
+**[Phase 3C on Llama 3 8B Instruct](experiments/phase3c/RESULT.md).**
+Changing the [signal at a period](experiments/phase3c/BOUNDARY.md)
+reversed the fish's capability answers while preserving the function.
+In a [trace of “bubbles”](experiments/phase3c/bubbles/RESULT.md), a
+single attention head failed the transfer test. A secondary four-head
+set shifted next-word odds in both directions in 15/15 held-out
+conditions. In a separate two-entity test, a paired readout identified
+the fish prefix in 16/16 layouts. The [role transfer test](experiments/phase3c/TRANSFER.md)
+passed in 0/16, with the first failure in the unedited answers.
+At double dose, [both names elicited “clock”](experiments/phase3c/NAMES.md)
+in all eight previously correct PQ fish cases. See the
+[causal argument](experiments/phase3c/CAUSAL.md) and
+[verification guide](experiments/phase3c/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
 
