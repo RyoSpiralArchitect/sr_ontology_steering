@@ -26,6 +26,7 @@ python3 -SB "$P/binding_results.py" --out "$T/c2"
 python3 -SB "$P/geometry.py" --out "$T/geometry"
 python3 -SB "$P/coupling.py" --out "$T/coupling"
 python3 -SB "$P/axes.py" --out "$T/axes"
+python3 -SB "$P/distributions.py" --out "$T/distributions"
 python3 -SB "$P/bubbles/results.py" --out "$T/c3"
 python3 -SB "$P/bubbles/message.py" --out "$T/message"
 python3 -SB "$P/bubbles/cases.py" --out "$T/cases"
@@ -85,6 +86,12 @@ diff -r "$T" "$C/tables"
   decomposes the H/J margins. See [the definitions](CAUSAL.md).
   For the C3 head scan, noun interventions and payload, see
   [the dedicated verification guide](bubbles/REPRODUCE.md).
+- [Paired KL contrasts](DISTRIBUTIONS.md) were specified after seeing
+  the first layout in C2. They check that the stored KL columns also
+  exchange correctly and describe how the distributions change across
+  both recipients. The runner retained these scalars and a first-logit
+  digest. It did not save full distributions for independent KL
+  recomputation.
 
 ## C2 precision discrepancy
 
