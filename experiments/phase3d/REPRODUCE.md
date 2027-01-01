@@ -37,6 +37,7 @@ python3 -ISB "$p/dissociation.py" --out "$out"
 python3 -ISB "$p/compact/results.py" --out "$out" --logs --complete
 python3 -ISB "$p/unchanged.py" --out "$out" --through d4b
 python3 -ISB "$p/tank.py" --out "$out" --through d4a
+python3 -ISB "$p/compact/local.py" --out "$out"
 ```
 
 The first command after the tests ranks D1. The next compares the
@@ -85,6 +86,9 @@ and a separate output directory containing the rule tables.
 The [surface error analysis](TANK.md) uses the raw partner responses
 through D4a. Stop it at `d2x` or `d3` if needed. No corrected score is
 awarded for moving an error. Reversal of IDs requires distinct outputs.
+The [adjacent-window comparison](compact/LOCAL.md) requires all D4
+and dissociation tables. It joins only previously measured responses.
+It was defined after reading D3. The selected case is marked separately.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
