@@ -38,6 +38,7 @@ python3 -ISB "$p/compact/results.py" --out "$out" --logs --complete
 python3 -ISB "$p/unchanged.py" --out "$out" --through d4b
 python3 -ISB "$p/tank.py" --out "$out" --through d4a
 python3 -ISB "$p/compact/local.py" --out "$out"
+python3 -ISB "$p/printed.py" --out "$out"
 ```
 
 The first command after the tests ranks D1. The next compares the
@@ -89,6 +90,10 @@ awarded for moving an error. Reversal of IDs requires distinct outputs.
 The [adjacent-window comparison](compact/LOCAL.md) requires all D4
 and dissociation tables. It joins only previously measured responses.
 It was defined after reading D3. The selected case is marked separately.
+The last command was added after D4 to check apparent fixed-name
+failures. Compare the printed word case-insensitively and inspect
+both top probabilities, requested token probabilities and all ties.
+It preserves the original verdict even on a capitalization tie.
 
 For D1 and D2 one line contains several pairs of **equal width**.
 A D3 line contains one pair times all arms. The first two outputs
