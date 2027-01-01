@@ -181,7 +181,9 @@ launch stopped before inference because the import path for
 accelerate was missing. The corrected run used the same requests.
 
 The [reproduction guide](REPRODUCE.md) points to the audited
-per-layout comparisons, literal verification and shorter follow-up.
+per-layout comparisons and literal verification. Separately, read the
+[matched-format supplement](compact/SUPPLEMENT.md) and the
+[shorter-window results](compact/RESULT.md).
 The data describe one checkpoint and tightly linked prompts. Neither
 a correlated score nor an exchange with a supplied counterfactual
 identifies a universal self vector.

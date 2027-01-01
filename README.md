@@ -82,7 +82,11 @@ On the original questions, a paired readout identified the fish in
 zero joint swaps. Exchanging the selector at 4–31 switched both
 roles while preserving the fixed facts in 13/32 layouts, 13 of 15
 eligible. The learned direction yielded zero joint swaps. See the
-[discovery split](experiments/phase3d/DISSOCIATION.md) and
+[discovery split](experiments/phase3d/DISSOCIATION.md). In the
+[matched-format supplement](experiments/phase3d/compact/SUPPLEMENT.md)
+4–31 passed 22/32, with 24 eligible. A [shorter 8–15 exchange](experiments/phase3d/compact/RESULT.md)
+passed 17/32. The two neighboring windows separately switched
+kinds and names on just one of 55 eligible sources. See the
 [verification guide](experiments/phase3d/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
