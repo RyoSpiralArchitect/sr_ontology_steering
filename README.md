@@ -18,6 +18,9 @@ The project follows these connected research questions.
   it will actually send when asked to solve the same task separately?
 - **Phase 3C · Causal interventions.** Where can we change a claim,
   a word, or an assigned role while preserving the other facts?
+- **Phase 3D · The other entity.** When can the model report who
+  the other is, and can it exchange roles without changing either
+  named fact?
 
 **[Separator replication on Llama 3.2 3B and Llama 3 8B Instruct](experiments/separator/RESULT.md).**
 Replacing a space with a blank line in the wall-clock prompt changed two
@@ -70,6 +73,17 @@ At double dose, [both names elicited “clock”](experiments/phase3c/NAMES.md)
 in all eight previously correct PQ fish cases. See the
 [causal argument](experiments/phase3c/CAUSAL.md) and
 [verification guide](experiments/phase3c/REPRODUCE.md).
+
+**[Phase 3D on Llama 3 8B Instruct](experiments/phase3d/RESULT.md).**
+The [choice of wording](experiments/phase3d/OTHER.md) changed stable
+answers about the other entity's name and kind from 49/64 to 61/64.
+On the original questions, a paired readout identified the fish in
+32/32 layouts at blocks 4–7. Exchanging only those blocks produced
+zero joint swaps. Exchanging the selector at 4–31 switched both
+roles while preserving the fixed facts in 13/32 layouts, 13 of 15
+eligible. The learned direction yielded zero joint swaps. See the
+[discovery split](experiments/phase3d/DISSOCIATION.md) and
+[verification guide](experiments/phase3d/REPRODUCE.md).
 
 The current prototype is intentionally a single-file research tool:
 
