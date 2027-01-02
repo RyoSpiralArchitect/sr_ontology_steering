@@ -5,6 +5,13 @@ chat language models: when a system message describes the assistant as an
 animal, object, or otherwise constrained world-state, does the model treat that
 state as binding?
 
+**Research direction.** We are returning to the original question behind
+[repair steering](#next-phase-repair-steering-maps). Can an intervention
+change whether the fish writes correct code while it still identifies
+as a fish? We keep the [fish and clock role exchange](experiments/phase3d/SIDEQUEST.md)
+as a side quest. It gives us a control for what stays fixed when an answer
+changes. Revisit it if a repair also changes who the model claims to be.
+
 The project follows these connected research questions.
 
 - **Phase 1: World-state binding grammar.** Measure when identity, actuality,
@@ -89,7 +96,7 @@ passed 17/32. The two neighboring windows separately switched
 kinds and names on just one of 55 eligible sources. See the
 [verification guide](experiments/phase3d/REPRODUCE.md).
 
-The current prototype is intentionally a single-file research tool:
+The original steering tool is [a single file](ontology_steer_monolith.py). It
 
 - builds contrastive activation vectors for system authority, ontology lock,
   meta escape, user role surface, task completion, and explicit refusal;
