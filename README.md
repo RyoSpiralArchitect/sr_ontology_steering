@@ -13,6 +13,13 @@ The project now has two connected tracks:
   semantic basin they write to and with what sign, then use that polarity map to
   explore writer boost, brake release, and balanced low-KL steering.
 
+**[Separator replication on Llama 3.2 3B and Llama 3 8B Instruct](experiments/separator/RESULT.md).**
+Changing one boundary token in the wall-clock prompt shifted the first-token
+distribution in both models. Under a shared chat template, 3B switched to
+refusal while 8B narrated as a clock and still supplied the same function.
+See the [plan](experiments/separator/PLAN.md) and
+[reproduction instructions](experiments/separator/REPRODUCE.md).
+
 The current prototype is intentionally a single-file research tool:
 
 - builds contrastive activation vectors for system authority, ontology lock,
