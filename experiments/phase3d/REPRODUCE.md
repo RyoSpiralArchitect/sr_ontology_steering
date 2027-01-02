@@ -118,7 +118,11 @@ before a new run. No model files are supplied. Do not mix new results
 with the supplied run.
 
 Set `PY` to the Python executable and `MODEL` to the existing model
-directory. Set `C2` to the archived C2 raw directory. If dependencies
+directory. Set `C2` to the original archived C2 raw directory. Its
+metadata and the D3 fit are pinned by digest in `verify.py`.
+The archive is external to Git. The [public recount](SIDEQUEST.md)
+can run without it. A new C2 fit has to be tracked as a separate
+study, with its own references. If dependencies
 are outside that environment, set `PYTHONPATH` accordingly. Use a new
 directory. No network access or model download is needed.
 
@@ -150,8 +154,30 @@ nice -n 12 "$PY" -Bu phase3d_measure.py --model "$MODEL" --origin "$C2/meta.json
 "$PY" -ISB "$p/results.py" --raw "$R" --c2 "$C2" --out "$T"
 ```
 
-For the optional, separately frozen unedited comparison after D2 and
-before D3, run
+The optional D2x comparison runs after D2 and before D3. Check its
+prerequisites **before** generating the 512 replies. The runner
+expects `partner.free` and the archived analysis checks for the exact
+MN leads of 8 and 7 from D1. From the repository root, run
+
+```sh
+"$PY" -ISB - "$R" "$C2" "$T" <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from experiments.phase3d import crossover, score, verify
+raw, c2, tables = map(Path, sys.argv[1:])
+choice = json.loads((tables / "selection.json").read_text())["chosen"]["K"]
+d1 = verify.verify(raw / "d1", c2, "d1")
+_, mn = crossover.analyze(score.reduce_probes(score.points(d1)))
+print(choice, mn["leads"])
+if choice != "partner.free" or mn["leads"] != {"MN": {"called": 8, "labeled": 7}}:
+    raise SystemExit("Skip the original D2x protocol and analyses requiring it")
+PY
+```
+
+Only if this check succeeds, run the commands below. If it fails,
+retain the new D1 and D2 results and omit D2x, D4 and their dependent
+analyses. D3 has its own decision rule.
 
 ```sh
 nice -n 12 "$PY" -Bu phase3d_crossover.py --model "$MODEL" --origin "$C2/meta.json" \

@@ -19,6 +19,16 @@ class PublicRecord(unittest.TestCase):
             self.assertEqual((len(eligible), len(r.both(eligible)), len(r.both(partners))), expected)
             self.assertEqual(len(partners), 49 if panel == "dissociation" else 61)
 
+    def test_common_eligibility(self):
+        baseline = r.hits(self.rows, "supplement", "base")
+        self.assertEqual(baseline, r.hits(self.rows, "compact", "base"))
+        eligible = r.common(self.rows)
+        self.assertEqual((len(eligible), len(r.both(eligible))), (55, 24))
+        layout = "PQ/called/0/0/native"
+        self.rows["compact", layout, "clock", "base"] = ("?",) * 7
+        self.assertEqual(r.common(self.rows), eligible - {(layout, "clock")})
+        self.assertEqual(r.split(self.rows), {("XY/called/1/1/native", "fish")})
+
     def test_swaps(self):
         for panel, expected in [
             ("dissociation", (15, 0, 0, 0, 0, 11, 13, 15, 0, 0)),

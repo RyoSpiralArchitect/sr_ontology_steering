@@ -93,12 +93,14 @@ def both(found):
     return {layout for layout in WORLDS if all((layout, src) in found for src in ROLES)}
 
 
+def common(rows):
+    return hits(rows, "compact", "base") & hits(rows, "supplement", "base")
+
+
 def split(rows):
     found = set()
-    for layout, src in hits(rows, "compact", "mid8"):
+    for layout, src in common(rows) & hits(rows, "compact", "mid8"):
         ref = reference(layout, src)
-        if rows["supplement", layout, src, "base"] != ref:
-            continue
         name, kind, other, partner, *fixed = ref
         if (rows["supplement", layout, src, "band8"] == (name, partner, other, kind, *fixed)
                 and rows["supplement", layout, src, "band12"] == (other, kind, name, partner, *fixed)):
@@ -118,8 +120,10 @@ def main():
         for arm in arms:
             h = hits(rows, panel, arm)
             print(panel, arm, len(h), len(both(h)))
+    eligible = common(rows)
     h = split(rows)
-    print("combined split", len(h), len(both(h)), sorted(h))
+    print("combined split among common eligible directions and pairs",
+          f"{len(h)}/{len(eligible)}", f"{len(both(h))}/{len(both(eligible))}", sorted(h))
 
 
 if __name__ == "__main__":
